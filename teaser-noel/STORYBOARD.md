@@ -37,13 +37,13 @@ Pour une version « photoréaliste » générée par IA, découpe-la en 3 plans,
 # Teaser n°2 : concours de cartes Robux par Nosko
 
 **Vidéo :** `out/nosko_cartes_robux.mp4`, même format (1080 × 1920, 30 fps, 18 s, sans audio).
-**Regénérer :** `python3 render_robux.py` (réutilise le décor, la neige et le bonnet de `render_teaser.py`). Carte : `assets/carte_roblox.jpg`.
-Aucune mention de United Games : le concours est organisé par **Nosko** (logotype texte « NOSKO »).
+**Regénérer :** `python3 render_robux.py` (réutilise la neige et les textes de `render_teaser.py`). Assets : `assets/carte_roblox.jpg`, `assets/fond_nosko.jpg` (sapins et lanternes), `assets/nosko_avatar.jpg` (photo de profil utilisée comme logo).
+Aucune mention de United Games : le concours est organisé par **Nosko**.
 
 | Temps | Scène | Ce qu'on voit |
 |---|---|---|
 | 0 – 1,55 s | 🧊 Glace turquoise | Bloc de glace turquoise et violet couvert de givre en fougères, avec la **carte Roblox 15 EUR prisonnière** à l'intérieur. Une grande fissure verticale descend en deux poussées, et de la lumière dorée filtre par la fente. |
 | 1,55 – 3 s | 💥 Ouverture | Flash doré, le bloc s'ouvre en deux et s'effondre en blocs. La carte se libère. |
 | 2,45 – 7 s | 🎁 Annonce | **DES CARTES / ROBUX / À GAGNER ! 🎁**, la carte qui flotte avec un reflet, et *Le cadeau de Noël de Nosko 🎄*. |
-| 7 – 12 s | ❄️ Mystère | Trois cartes en éventail, le nom NOSKO flou derrière. *Combien de cartes ? 👀*, puis *Qui va les remporter ? 🏆*. |
-| 12 – 18 s | 🎄 Révélation | NOSKO devient net, le bonnet tombe sur le N. **CARTES ROBUX** / **À GAGNER AVEC NOSKO 🎄** / *Abonne-toi pour ne rien rater 🔔*, puis *Concours organisé par Nosko, non affilié à Roblox Corporation.* et un fondu au noir. |
+| 7 – 12 s | ❄️ Mystère | Trois cartes en éventail, la photo de profil floue derrière. *Combien de cartes ? 👀*, puis *Qui va les remporter ? 🏆*. |
+| 12 – 18 s | 🎄 Révélation | Les lanternes s'intensifient, la photo de profil de Nosko devient nette en haut, au-dessus des cartes. **CARTES ROBUX** / **À GAGNER AVEC NOSKO 🎄** / *Abonne-toi pour ne rien rater 🔔*, puis *Concours organisé par Nosko, non affilié à Roblox Corporation.* et un fondu au noir. |

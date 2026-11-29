@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Teaser Noël NOSKO — concours de cartes cadeaux Roblox (Robux) organisé par Nosko.
-Même univers que render_teaser.py (décor, neige, bonnet, textes), logotype NOSKO, nouvelle intro glace :
+Même univers que render_teaser.py (neige, textes), fond et photo de profil fournis par Nosko, nouvelle intro glace :
 une carte cadeau prisonnière d'un bloc de glace turquoise, fendu verticalement, qui s'ouvre en deux
 puis s'effondre par blocs.
 
@@ -48,42 +48,66 @@ def load_card(width):
     return big.resize((width, int(width * im.height / im.width)), Image.LANCZOS)
 
 
-def build_wordmark():
-    """Logotype « NOSKO » (remplace le logo de B) + bonnet posé sur le N."""
-    font = ImageFont.truetype(FONT_BLACK, 250)
-    text, track = "NOSKO", 0.06 * 250
-    widths = [font.getlength(c) for c in text]
-    tw = int(sum(widths) + track * (len(text) - 1))
-    asc, desc = font.getmetrics()
-    P = 170
-    m = Image.new("L", (tw + 2 * P, asc + desc + 2 * P), 0)
-    d = ImageDraw.Draw(m)
-    x = P
-    for c, cw in zip(text, widths):
-        d.text((x, P), c, font=font, fill=255)
-        x += cw + track
-    bb = m.getbbox()
-    m = m.crop((bb[0] - P, bb[1] - P, bb[2] + P, bb[3] + P))
-    A.logo_alpha = m
-    # bonnet sur le N : on fait pivoter le bonnet autour du centre de sa bordure
-    nb = Image.new("L", (int(widths[0]) + 10, asc + desc), 0)
-    ImageDraw.Draw(nb).text((0, 0), "N", font=font, fill=255)
-    nbb = nb.getbbox()
-    n_cx = P + (nbb[0] + nbb[2]) / 2
-    n_top = P
-    hat = B.draw_hat()
-    hk = (nbb[2] - nbb[0]) * 1.45 / 282
-    hat = hat.resize((int(hat.width * hk), int(hat.height * hk)), Image.LANCZOS)
-    brim = (160 * hk, 260 * hk)
-    S = int(max(hat.size) * 2.2)
-    cv = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    cv.alpha_composite(hat, (int(S / 2 - brim[0]), int(S / 2 - brim[1])))
-    cv = cv.rotate(14, resample=Image.BICUBIC)
-    layer = Image.new("RGBA", m.size, (0, 0, 0, 0))
-    layer.alpha_composite(cv, (int(n_cx - S / 2), int(n_top + 18 - S / 2)))
-    hb = layer.getbbox()
-    A.hat_layer = layer.crop(hb)
-    A.hat_rel = ((hb[0] + hb[2]) / 2 - m.width / 2, (hb[1] + hb[3]) / 2 - m.height / 2)
+def build_brand():
+    """Photo de profil Nosko (ronde), seule, utilisée comme logo."""
+    av = Image.open(os.path.join(B.ASSETS, "nosko_avatar.jpg")).convert("RGB")
+    cx, cy, r = 589, 752, 494
+    av = av.crop((cx - r, cy - r, cx + r, cy + r))
+    D, k, pad = 440, 3, 120
+    av = av.resize((D * k, D * k), Image.LANCZOS)
+    mask = Image.new("L", av.size, 0)
+    ImageDraw.Draw(mask).ellipse([2, 2, D * k - 3, D * k - 3], fill=255)
+    av = av.convert("RGBA")
+    av.putalpha(mask)
+    brand = Image.new("RGBA", (D + 2 * pad, D + 2 * pad), (0, 0, 0, 0))
+    brand.alpha_composite(av.resize((D, D), Image.LANCZOS), (pad, pad))
+    A.brand = brand
+
+
+def build_bg_nosko():
+    """Fond fourni (sapins, lanternes, bokeh) recadré en 9:16, assombri vers le bas pour les textes."""
+    im = Image.open(os.path.join(B.ASSETS, "fond_nosko.jpg")).convert("RGB")
+    k = H / im.height
+    big = im.resize((int(im.width * k), H), Image.LANCZOS)
+    ox = (big.width - W) // 2
+    bg = big.crop((ox, 0, ox + W, H)).filter(ImageFilter.GaussianBlur(0.8))
+    a = np.asarray(bg, np.float32)
+    yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+    xx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
+    mult = 0.82 * (1 - 0.5 * np.clip((yy - 0.55) / 0.35, 0, 1) ** 1.3) * (1 - 0.25 * xx ** 2)
+    a *= mult[..., None]
+    A.bg = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    lamps = [(163, 212), (148, 438), (527, 212), (540, 438), (48, 322), (620, 322)]
+    A.lamps = [(x * k - ox, y * k) for x, y in lamps]
+
+
+def draw_lamps(bg, t, power):
+    """Remplace la guirlande : les lanternes du fond scintillent et s'intensifient à la révélation."""
+    for i, (x, y) in enumerate(A.lamps):
+        on = 0.6 + 0.4 * smooth((t - 12.0 - i * 0.12) / 0.3)
+        fl = 0.8 + 0.12 * math.sin(t * 7.3 + i * 2.1) + 0.08 * math.sin(t * 13.1 + i)
+        paste_alpha(bg, A.glow_warm[70], x, y, clamp(power * on * fl * 0.9))
+        paste_alpha(bg, A.glow_warm[30], x, y, clamp(power * on * fl))
+
+
+def draw_brand(frame, t):
+    blur, sc, y, op, halo = logo_state(t)
+    img = A.brand
+    if blur > 0.4:
+        img = img.filter(ImageFilter.GaussianBlur(blur))
+    g = A.brand.getchannel("A").filter(ImageFilter.GaussianBlur(max(28, blur * 1.6)))
+    glow = Image.new("RGBA", img.size, (255, 222, 170, 255))
+    glow.putalpha(g.point(lambda v: int(v * halo)))
+    glow.alpha_composite(img)
+    paste_alpha(frame, transform(glow, scale=sc), W / 2, y, op)
+    # petite gerbe d'étincelles quand le logo devient net
+    k = t - 13.4
+    if 0 < k < 1.0:
+        rng = np.random.default_rng(5)
+        for i in range(28):
+            ang, sp = rng.uniform(0, 2 * math.pi), rng.uniform(160, 460)
+            st = A.star[int(rng.choice([10, 16, 24]))]
+            paste_alpha(frame, st, W / 2 + math.cos(ang) * sp * k, y + math.sin(ang) * sp * k + 120 * k * k, (1 - k) * 0.95)
 
 
 def card_frame(t, scale=1.0, yaw=0.0, shine_phase=0.0):
@@ -129,7 +153,7 @@ def cards_state(t):
     # scène 4 : l'éventail rétrécit sous le logo
     u4 = ease_in_out(seg(t, 12.0, 14.0))
     sc4 = lerp(1.0, 0.5, u4)
-    y = lerp(y, 1000 + 5 * math.sin(t * 1.6), u4)
+    y = lerp(y, 1020 + 5 * math.sin(t * 1.6), u4)
     yaw *= (1 - u4 * 0.6)
     if fan > 0:
         for side in (-1, 1):
@@ -377,20 +401,19 @@ def logo_state(t):
     if t < 7.0:
         sc, y = 1.0, 820
     elif t < 12.0:
-        sc, y = lerp(1.0, 1.2, ease_in_out(seg(t, 7, 12))), 800
+        sc, y = lerp(1.0, 1.15, ease_in_out(seg(t, 7, 12))), 800
     else:
         u = ease_in_out(seg(t, 12.0, 14.2))
-        sc, y = lerp(1.2, 0.78, u), lerp(800, 640, u)
-    op = 0.6 if t < 12 else lerp(0.6, 1.0, seg(t, 12, 13.6))
+        sc, y = lerp(1.15, 0.86, u), lerp(800, 650, u)
+    op = 0.7 if t < 12 else lerp(0.7, 1.0, seg(t, 12, 13.6))
     halo = 0.35 + 0.15 * math.sin(t * 2.0) + 0.25 * seg(t, 13.0, 14.0)
     return blur, sc, y, op, halo
 
 
-_orig_draw_logo = B.draw_logo
 
 
 def draw_logo_and_cards(frame, t):
-    _orig_draw_logo(frame, t)
+    draw_brand(frame, t)
     if t < SPLIT_T:
         return
     # halo doré derrière les cartes
@@ -472,7 +495,9 @@ def prepare2():
     B.prepare()
     rng = np.random.default_rng(1225)
     A.card = load_card(340)
-    build_wordmark()
+    build_brand()
+    build_bg_nosko()
+    B.draw_garland = draw_lamps
     A.big_glow = A.glow_warm[70].resize((1000, 1000), Image.BICUBIC)
     prepare_ice2(rng)
     prepare_texts2()

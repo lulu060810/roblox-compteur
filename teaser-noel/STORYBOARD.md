@@ -34,17 +34,16 @@ Pour une version « photoréaliste » générée par IA, découpe-la en 3 plans,
 
 ---
 
-# Teaser n°2 : cartes Robux à gagner
+# Teaser n°2 : concours de cartes Robux par Nosko
 
-**Vidéo :** `out/united_games_cartes_robux.mp4`, même format (1080 × 1920, 30 fps, 18 s, sans audio).
-**Regénérer :** `python3 render_robux.py` (réutilise le décor, la neige, le logo et le bonnet de `render_teaser.py`).
+**Vidéo :** `out/nosko_cartes_robux.mp4`, même format (1080 × 1920, 30 fps, 18 s, sans audio).
+**Regénérer :** `python3 render_robux.py` (réutilise le décor, la neige et le bonnet de `render_teaser.py`). Carte : `assets/carte_roblox.jpg`.
+Aucune mention de United Games : le concours est organisé par **Nosko** (logotype texte « NOSKO »).
 
 | Temps | Scène | Ce qu'on voit |
 |---|---|---|
-| 0 – 1,55 s | 🧊 Glace turquoise | Bloc de glace turquoise et violet couvert de givre en fougères, avec une **carte cadeau Robux prisonnière** à l'intérieur (floue). Une grande fissure verticale descend du haut vers le bas en deux poussées, avec des ramifications. De la lumière dorée filtre par la fente. |
-| 1,55 – 3 s | 💥 Ouverture | Flash doré, le bloc s'ouvre en deux et chaque moitié s'effondre en blocs (gravité, rotation). La carte se libère au centre. |
-| 2,45 – 7 s | 🎁 Annonce | **DES CARTES / ROBUX** (doré) **/ À GAGNER ! 🎁** (rouge). La carte flotte, avec un reflet qui la balaie. Dessous : *Le cadeau de Noël de United Games 🎄*. |
-| 7 – 12 s | ❄️ Mystère | Deux autres cartes sortent en éventail, la caméra avance. Le montant reste caché (« ??? R$ »). *Combien de cartes ? 👀*, puis *Qui va les remporter ? 🏆*. |
-| 12 – 18 s | 🎄 Révélation | Le logo devient net, le bonnet tombe et l'éventail de cartes se place sous le logo. **CARTES ROBUX** / **À GAGNER CHEZ UNITED GAMES 🎄** / *Abonne-toi pour ne rien rater 🔔*, avec une mention légale en petit, puis un fondu au noir. |
-
-La carte est un design original (vert émeraude, dorures, pièce « R$ »). Le logo officiel Roblox/Robux n'est pas utilisé, pour éviter les problèmes de marque.
+| 0 – 1,55 s | 🧊 Glace turquoise | Bloc de glace turquoise et violet couvert de givre en fougères, avec la **carte Roblox 15 EUR prisonnière** à l'intérieur. Une grande fissure verticale descend en deux poussées, et de la lumière dorée filtre par la fente. |
+| 1,55 – 3 s | 💥 Ouverture | Flash doré, le bloc s'ouvre en deux et s'effondre en blocs. La carte se libère. |
+| 2,45 – 7 s | 🎁 Annonce | **DES CARTES / ROBUX / À GAGNER ! 🎁**, la carte qui flotte avec un reflet, et *Le cadeau de Noël de Nosko 🎄*. |
+| 7 – 12 s | ❄️ Mystère | Trois cartes en éventail, le nom NOSKO flou derrière. *Combien de cartes ? 👀*, puis *Qui va les remporter ? 🏆*. |
+| 12 – 18 s | 🎄 Révélation | NOSKO devient net, le bonnet tombe sur le N. **CARTES ROBUX** / **À GAGNER AVEC NOSKO 🎄** / *Abonne-toi pour ne rien rater 🔔*, puis *Concours organisé par Nosko, non affilié à Roblox Corporation.* et un fondu au noir. |

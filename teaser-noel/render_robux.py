@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Teaser Noël UNITED GAMES n°2 — annonce des cartes Robux à gagner.
-Même univers que render_teaser.py (décor, neige, logo, bonnet, textes), nouvelle intro glace :
+Teaser Noël NOSKO — concours de cartes cadeaux Roblox (Robux) organisé par Nosko.
+Même univers que render_teaser.py (décor, neige, bonnet, textes), logotype NOSKO, nouvelle intro glace :
 une carte cadeau prisonnière d'un bloc de glace turquoise, fendu verticalement, qui s'ouvre en deux
 puis s'effondre par blocs.
 
 Usage :
-    python3 render_robux.py                    # -> out/united_games_cartes_robux.mp4
+    python3 render_robux.py                    # -> out/nosko_cartes_robux.mp4
     python3 render_robux.py --preview 1.2 5.0  # images PNG de contrôle
 """
 import math
@@ -28,70 +28,62 @@ NFRAMES = int(DUR * FPS)
 IM = B.IM
 IW, IH = B.IW, B.IH
 SPLIT_T = 1.55          # ouverture du bloc
-CARD_POS = (W / 2, 1180)
+CARD_POS = (W / 2, 1130)
 
-EMERALD_A = (16, 122, 78)
-EMERALD_B = (3, 38, 28)
 GOLD = (232, 186, 92)
 
 
-# --------------------------------------------------------------------------- carte cadeau
+# --------------------------------------------------------------------------- carte cadeau + logotype
 
 
-def make_card(width=600, ss=2):
-    """Carte cadeau « ROBUX » (design original : vert émeraude, dorure, pièce R$)."""
-    w = width * ss
-    h = int(w / 1.586)
-    r = int(w * 0.06)
-    rng = np.random.default_rng(11)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    u = np.clip((xx / w) * 0.6 + (yy / h) * 0.4, 0, 1)[..., None]
-    col = np.array(EMERALD_A, np.float32) * (1 - u) + np.array(EMERALD_B, np.float32) * u
-    col += (noise(w, h, 80, 50, rng)[..., None] - 0.5) * 10
-    # reflet métallique doux
-    col += np.exp(-(((xx * 0.7 - yy * 0.7) - w * 0.15) / (w * 0.12)) ** 2)[..., None] * 40
-    face = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).convert("RGBA")
-    d = ImageDraw.Draw(face, "RGBA")
-    # flocons en filigrane
-    for _ in range(18):
-        cx, cy, s = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(14, 42) * ss
-        for k in range(6):
-            a = k * math.pi / 3
-            d.line([(cx, cy), (cx + math.cos(a) * s, cy + math.sin(a) * s)], fill=(255, 255, 255, 12), width=2 * ss)
-    # filets dorés
-    m = int(w * 0.035)
-    d.rounded_rectangle([m, m, w - m, h - m], radius=r - m // 2, outline=GOLD + (255,), width=3 * ss)
-    d.rounded_rectangle([m + 9 * ss, m + 9 * ss, w - m - 9 * ss, h - m - 9 * ss], radius=r - m, outline=GOLD + (110,), width=1 * ss)
-    # pièce dorée « R$ »
-    cr = int(h * 0.2)
-    ccx, ccy = int(w * 0.78), int(h * 0.38)
-    coin = np.zeros((h, w), np.float32)
-    dist = np.sqrt((xx - ccx) ** 2 + (yy - ccy) ** 2) / cr
-    shade = np.clip(1.15 - 0.55 * ((xx - ccx + cr) / (2 * cr)) - 0.25 * ((yy - ccy + cr) / (2 * cr)), 0.55, 1.2)
-    ccol = np.stack([255 * shade, 205 * shade, 100 * shade], -1)
-    ring = (dist > 0.82) & (dist <= 1.0)
-    ccol[ring] *= 0.8
-    calpha = (np.clip((1.0 - dist) * cr / 1.5, 0, 1) * 255).astype(np.uint8)
-    coin_img = Image.fromarray(np.dstack([np.clip(ccol, 0, 255).astype(np.uint8), calpha]), "RGBA")
-    face.alpha_composite(coin_img)
-    f_coin = ImageFont.truetype(FONT_BLACK, int(cr * 0.95))
-    d.text((ccx, ccy + cr * 0.02), "R$", font=f_coin, fill=(150, 98, 20, 255), anchor="mm")
-    d.text((ccx - 2 * ss, ccy - 2 * ss), "R$", font=f_coin, fill=(255, 240, 200, 255), anchor="mm")
-    # textes
-    f_small = ImageFont.truetype(FONT_SEMI, int(h * 0.075))
-    f_big = ImageFont.truetype(FONT_BLACK, int(h * 0.25))
-    f_amt = ImageFont.truetype(FONT_XBOLD, int(h * 0.12))
-    f_ug = ImageFont.truetype(FONT_SEMI, int(h * 0.06))
-    x0 = int(w * 0.085)
-    d.text((x0, int(h * 0.14)), "CARTE CADEAU", font=f_small, fill=GOLD + (255,))
-    d.text((x0 + 3 * ss, int(h * 0.29) + 4 * ss), "ROBUX", font=f_big, fill=(0, 20, 12, 150))
-    d.text((x0, int(h * 0.29)), "ROBUX", font=f_big, fill=(255, 255, 255, 255))
-    d.text((x0, int(h * 0.70)), "??? R$", font=f_amt, fill=(255, 241, 196, 255))
-    d.text((w - x0, int(h * 0.80)), "U N I T E D   G A M E S", font=f_ug, fill=(255, 255, 255, 170), anchor="ra")
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=r, fill=255)
-    face.putalpha(mask)
-    return face.resize((width, int(width / 1.586)), Image.LANCZOS)
+def load_card(width):
+    """Vraie carte cadeau Roblox (assets/carte_roblox.jpg) avec coins arrondis et liseré."""
+    im = Image.open(os.path.join(B.ASSETS, "carte_roblox.jpg")).convert("RGBA")
+    k = 3
+    big = im.resize((im.width * k, im.height * k), Image.LANCZOS)
+    m = Image.new("L", big.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, big.width - 1, big.height - 1], radius=24 * k, fill=255)
+    ImageDraw.Draw(big).rounded_rectangle([1, 1, big.width - 2, big.height - 2], radius=24 * k, outline=(255, 255, 255, 70), width=2 * k)
+    big.putalpha(m)
+    return big.resize((width, int(width * im.height / im.width)), Image.LANCZOS)
+
+
+def build_wordmark():
+    """Logotype « NOSKO » (remplace le logo de B) + bonnet posé sur le N."""
+    font = ImageFont.truetype(FONT_BLACK, 250)
+    text, track = "NOSKO", 0.06 * 250
+    widths = [font.getlength(c) for c in text]
+    tw = int(sum(widths) + track * (len(text) - 1))
+    asc, desc = font.getmetrics()
+    P = 170
+    m = Image.new("L", (tw + 2 * P, asc + desc + 2 * P), 0)
+    d = ImageDraw.Draw(m)
+    x = P
+    for c, cw in zip(text, widths):
+        d.text((x, P), c, font=font, fill=255)
+        x += cw + track
+    bb = m.getbbox()
+    m = m.crop((bb[0] - P, bb[1] - P, bb[2] + P, bb[3] + P))
+    A.logo_alpha = m
+    # bonnet sur le N : on fait pivoter le bonnet autour du centre de sa bordure
+    nb = Image.new("L", (int(widths[0]) + 10, asc + desc), 0)
+    ImageDraw.Draw(nb).text((0, 0), "N", font=font, fill=255)
+    nbb = nb.getbbox()
+    n_cx = P + (nbb[0] + nbb[2]) / 2
+    n_top = P
+    hat = B.draw_hat()
+    hk = (nbb[2] - nbb[0]) * 1.45 / 282
+    hat = hat.resize((int(hat.width * hk), int(hat.height * hk)), Image.LANCZOS)
+    brim = (160 * hk, 260 * hk)
+    S = int(max(hat.size) * 2.2)
+    cv = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    cv.alpha_composite(hat, (int(S / 2 - brim[0]), int(S / 2 - brim[1])))
+    cv = cv.rotate(14, resample=Image.BICUBIC)
+    layer = Image.new("RGBA", m.size, (0, 0, 0, 0))
+    layer.alpha_composite(cv, (int(n_cx - S / 2), int(n_top + 18 - S / 2)))
+    hb = layer.getbbox()
+    A.hat_layer = layer.crop(hb)
+    A.hat_rel = ((hb[0] + hb[2]) / 2 - m.width / 2, (hb[1] + hb[3]) / 2 - m.height / 2)
 
 
 def card_frame(t, scale=1.0, yaw=0.0, shine_phase=0.0):
@@ -132,16 +124,16 @@ def cards_state(t):
     yaw = 0.28 * math.sin(t * 1.1)
     # scène 3 : remonte un peu, deux autres cartes apparaissent
     u3 = ease_in_out(seg(t, 7.0, 8.0))
-    y = lerp(y, 1080 + 8 * math.sin(t * 1.6), u3)
+    y = lerp(y, 1040 + 8 * math.sin(t * 1.6), u3)
     fan = ease_out_back(seg(t, 7.3, 8.1), 1.6)
     # scène 4 : l'éventail rétrécit sous le logo
     u4 = ease_in_out(seg(t, 12.0, 14.0))
-    sc4 = lerp(1.0, 0.52, u4)
+    sc4 = lerp(1.0, 0.5, u4)
     y = lerp(y, 1000 + 5 * math.sin(t * 1.6), u4)
     yaw *= (1 - u4 * 0.6)
     if fan > 0:
         for side in (-1, 1):
-            out.append((mx + side * 230 * fan * sc4, y + 40 * fan * sc4, sc * 0.88 * sc4, -side * 13 * fan + ang * 0.5,
+            out.append((mx + side * 215 * fan * sc4, y + 40 * fan * sc4, sc * 0.88 * sc4, -side * 13 * fan + ang * 0.5,
                         -side * 0.25 * fan, clamp(fan * 1.5), t * 0.45 + (0.3 if side > 0 else 0.6)))
     out.append((mx, y, sc * sc4, ang, yaw, 1.0, t * 0.45))
     return out
@@ -167,10 +159,10 @@ def prepare_ice2(rng):
     ice = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).convert("RGBA")
 
     # carte prisonnière de la glace (floue, teintée)
-    card = make_card(600).rotate(-6, resample=Image.BICUBIC, expand=True).filter(ImageFilter.GaussianBlur(5))
+    card = load_card(400).rotate(-6, resample=Image.BICUBIC, expand=True).filter(ImageFilter.GaussianBlur(5))
     ca = np.asarray(card, np.float32)
     ca[..., :3] = ca[..., :3] * np.array([0.55, 0.9, 1.0]) + np.array([10, 40, 50])
-    ca[..., 3] *= 0.62
+    ca[..., 3] *= 0.7
     paste_alpha(ice, Image.fromarray(np.clip(ca, 0, 255).astype(np.uint8), "RGBA"), CARD_POS[0] + IM, CARD_POS[1] + IM)
     A.ice2_card_glow = (CARD_POS[0] + IM, CARD_POS[1] + IM)
 
@@ -383,12 +375,12 @@ def logo_state(t):
     if t >= 12.0:
         blur = lerp(30, 1.2, ease_in_out(seg(t, 12.0, 13.8)))
     if t < 7.0:
-        sc, y = 1.0, 840
+        sc, y = 1.0, 820
     elif t < 12.0:
         sc, y = lerp(1.0, 1.2, ease_in_out(seg(t, 7, 12))), 800
     else:
         u = ease_in_out(seg(t, 12.0, 14.2))
-        sc, y = lerp(1.2, 0.66, u), lerp(800, 610, u)
+        sc, y = lerp(1.2, 0.78, u), lerp(800, 640, u)
     op = 0.6 if t < 12 else lerp(0.6, 1.0, seg(t, 12, 13.6))
     halo = 0.35 + 0.15 * math.sin(t * 2.0) + 0.25 * seg(t, 13.0, 14.0)
     return blur, sc, y, op, halo
@@ -424,13 +416,13 @@ def prepare_texts2():
     T["d1"] = text_block([text_line("DES CARTES", FONT_BLACK, 104, WHITE, tracking=0.02)], glow=glow_r, glow_radius=24)
     T["d2"] = text_block([text_line("ROBUX", FONT_BLACK, 190, gradient=(GOLD_TOP, GOLD_BOT), tracking=0.02)], glow=(255, 190, 90), glow_radius=34)
     T["d3"] = text_block([text_line("À GAGNER !", FONT_BLACK, 112, RED, stroke=5, stroke_fill=WHITE, tracking=0.02, emoji="🎁")], glow=(255, 60, 70), glow_radius=26)
-    T["sous"] = text_block([text_line("Le cadeau de Noël de United Games", FONT_MED_IT, 46, (245, 245, 245), emoji="🎄")], shadow=0.95)
+    T["sous"] = text_block([text_line("Le cadeau de Noël de Nosko", FONT_MED_IT, 46, (245, 245, 245), emoji="🎄")], shadow=0.95)
     T["combien"] = text_block([text_line("Combien de cartes ?", FONT_XBOLD, 88, WHITE, tracking=0.02, emoji="👀")], shadow=0.9, glow=(255, 214, 150), glow_radius=22)
     T["qui"] = text_block([text_line("Qui va les remporter ?", FONT_SEMI, 74, WHITE, tracking=0.03, emoji="🏆")], shadow=0.9, glow=(255, 214, 150), glow_radius=20)
     T["f1"] = text_block([text_line("CARTES ROBUX", FONT_BLACK, 124, gradient=(GOLD_TOP, GOLD_BOT), tracking=0.03)], shadow=0.9, glow=(255, 190, 90), glow_radius=30)
-    T["f2"] = text_block([text_line("À GAGNER CHEZ UNITED GAMES", FONT_BLACK, 58, WHITE, tracking=0.04, emoji="🎄")], shadow=0.9, glow=(255, 60, 70), glow_radius=18)
+    T["f2"] = text_block([text_line("À GAGNER AVEC NOSKO", FONT_BLACK, 66, WHITE, tracking=0.04, emoji="🎄")], shadow=0.9, glow=(255, 60, 70), glow_radius=18)
     T["f3"] = text_block([text_line("Abonne-toi pour ne rien rater", FONT_SEMI, 48, (250, 245, 235), tracking=0.03, emoji="🔔")], shadow=0.95)
-    T["legal"] = text_block([text_line("Concours non affilié à Roblox Corporation.", FONT_SEMI, 24, (220, 220, 220), tracking=0.02)], shadow=0.9)
+    T["legal"] = text_block([text_line("Concours organisé par Nosko, non affilié à Roblox Corporation.", FONT_SEMI, 24, (220, 220, 220), tracking=0.02)], shadow=0.9)
     A.T2 = T
 
 
@@ -438,7 +430,7 @@ def draw_texts2(frame, t):
     T = A.T2
     if 2.35 <= t < 7.1:
         out = seg(t, 6.55, 7.0)
-        for i, (key, y) in enumerate((("d1", 520), ("d2", 680), ("d3", 850))):
+        for i, (key, y) in enumerate((("d1", 470), ("d2", 620), ("d3", 775))):
             t0 = 2.45 + i * 0.17
             u = seg(t, t0, t0 + 0.45)
             if u <= 0:
@@ -452,8 +444,8 @@ def draw_texts2(frame, t):
         u = seg(t, 3.7, 4.2)
         if u > 0:
             img = transform(T["sous"], scale=lerp(0.85, 1.0, ease_out_back(u)))
-            paste_alpha(frame, img, W / 2, lerp(1470, 1440, ease_out_cubic(u)), smooth(u) * (1 - out))
-    for key, a, b, y in (("combien", 7.4, 9.65, 1380), ("qui", 9.85, 11.85, 1380)):
+            paste_alpha(frame, img, W / 2, lerp(1480, 1450, ease_out_cubic(u)), smooth(u) * (1 - out))
+    for key, a, b, y in (("combien", 7.4, 9.65, 1400), ("qui", 9.85, 11.85, 1400)):
         if a <= t < b:
             u_in, u_out = seg(t, a, a + 0.7), seg(t, b - 0.55, b)
             img = transform(T[key], scale=lerp(1.12, 1.0, ease_out_cubic(u_in)) * lerp(1, 1.04, seg(t, a, b)),
@@ -479,7 +471,8 @@ def draw_texts2(frame, t):
 def prepare2():
     B.prepare()
     rng = np.random.default_rng(1225)
-    A.card = make_card(600)
+    A.card = load_card(340)
+    build_wordmark()
     A.big_glow = A.glow_warm[70].resize((1000, 1000), Image.BICUBIC)
     prepare_ice2(rng)
     prepare_texts2()
@@ -512,7 +505,7 @@ def main():
         for ts in sys.argv[2:]:
             render_frame(float(ts)).save(os.path.join(B.OUT, f"robux_preview_{float(ts):05.2f}.png"))
         return
-    out = os.path.join(B.OUT, "united_games_cartes_robux.mp4")
+    out = os.path.join(B.OUT, "nosko_cartes_robux.mp4")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
            "-profile:v", "high", "-movflags", "+faststart", out]

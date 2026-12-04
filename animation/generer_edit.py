@@ -117,6 +117,33 @@ INTRO_H, INTRO_TOP = 1500, 45 * S          # debout, cadré buste (comme l'origi
 MED_H, MED_TOP = 1700, 10 * S              # plan moyen image 2
 FACE = (BW / 2, MED_TOP + 1700 * 0.25)     # visage dans le plan moyen
 
+# Poses (découpées depuis la planche) : toutes à la même échelle -> même taille de tête
+POSE_DIR = os.path.join(HERE, "poses")
+POSE_K = 1250 / 325            # 325 px = hauteur d'une pose debout sur la planche
+POSES = {}
+def pose(n):
+    if n not in POSES:
+        im = Image.open(os.path.join(POSE_DIR, f"pose_{n:02d}.png")).convert("RGBA")
+        a = im.getchannel("A").filter(ImageFilter.MinFilter(3))       # retire le liseré blanc
+        im.putalpha(a)
+        big = im.resize((im.width * 4, im.height * 4), Image.LANCZOS).filter(
+            ImageFilter.UnsharpMask(radius=3, percent=80, threshold=2))
+        POSES[n] = (big, im.height)
+    return POSES[n]
+FACE_P = (BW / 2, MED_TOP + 1250 * 0.22)
+
+def sc(n, dx=0, dy=0, **kw):
+    """Plan moyen avec la pose n (ou "E" = image mains sur la bouche)."""
+    if n == "E":
+        return scene(P2, MED_H, MED_TOP + dy, cx=BW / 2 + dx, **kw)
+    img, src_h = pose(n)
+    return scene(img, src_h * POSE_K, MED_TOP + dy, cx=BW / 2 + dx, **kw)
+
+def cycle(t, start, seq, every=1):
+    """Change de pose à chaque temps de la musique à partir de `start`."""
+    k = sum(1 for b in BEATS if start <= b <= t) // every
+    return seq[k % len(seq)]
+
 # ------------------------------------------------------------ Timeline -----
 def render(t):
     # Intro : 4 fois il est debout puis se baisse
@@ -130,63 +157,55 @@ def render(t):
         rise = 1 - ease_out((t - 4.10) / 0.35)
         return scene(P1, INTRO_H, INTRO_TOP + 1000 * rise)
 
-    # ---- Édit avec l'autre image ----
+    # ---- Édit : image "mains sur la bouche" (E) + les poses de poses/ ----
     if t < 5.43:   # silhouette noire
-        return scene(P2, MED_H, MED_TOP, sil=True)
+        return sc("E", sil=True)
     if t < 5.80:   # silhouette, zoom rapide
-        z = lerp(1.0, 1.5, ease_io((t - 5.43) / 0.37))
-        return scene(P2, MED_H, MED_TOP, sil=True, zoom=z, focus=FACE)
+        return sc("E", sil=True, zoom=lerp(1.0, 1.5, ease_io((t - 5.43) / 0.37)), focus=FACE)
     if t < 6.17:   # fondu au noir
         k = (t - 5.80) / 0.37
-        f = scene(P2, MED_H, MED_TOP, sil=True, zoom=1.5 + 0.2 * k, focus=FACE)
+        f = sc("E", sil=True, zoom=1.5 + 0.2 * k, focus=FACE)
         return Image.blend(f, Image.new("RGB", f.size, (0, 0, 0)), clamp(k * 1.1))
-    if t < 6.50:   # personnage dans l'ombre
-        return scene(P2, MED_H, MED_TOP, bg_dark=0.85, bright=0.45,
-                     zoom=lerp(1.15, 1.05, (t - 6.17) / 0.33), focus=FACE)
+    if t < 6.50:   # dans l'ombre
+        return sc("E", bg_dark=0.85, bright=0.45, zoom=lerp(1.15, 1.05, (t - 6.17) / 0.33), focus=FACE)
     if t < 6.73:   # flash blanc
-        f = scene(P2, MED_H, MED_TOP, zoom=2.6, focus=FACE)
-        return flash(f, 1 - (t - 6.50) / 0.23 * 0.6)
+        return flash(sc("E", zoom=2.6, focus=FACE), 1 - (t - 6.50) / 0.23 * 0.6)
     if t < 7.07:   # très gros plan visage
-        z = lerp(2.6, 3.0, (t - 6.73) / 0.34)
-        return scene(P2, MED_H, MED_TOP, zoom=z, focus=(FACE[0], FACE[1] + 40), rot=-6)
-    if t < 7.53:   # plan rapproché, dézoom
-        z = lerp(1.5, 1.05, ease_out((t - 7.07) / 0.45))
-        return scene(P2, MED_H, MED_TOP, zoom=z, focus=FACE)
+        return sc("E", zoom=lerp(2.6, 3.0, (t - 6.73) / 0.34), focus=(FACE[0], FACE[1] + 40), rot=-6)
+    if t < 7.53:   # pose doigt en l'air, dézoom
+        return sc(22, zoom=lerp(1.5, 1.05, ease_out((t - 7.07) / 0.45)), focus=FACE_P)
     if t < 7.87:
-        return flash(scene(P2, MED_H, MED_TOP), math.sin(math.pi * (t - 7.53) / 0.34) * 0.75)
-    if t < 9.77:
-        return scene(P2, MED_H, MED_TOP, zoom=1.0 + 0.02 * (t - 7.87))
+        return flash(sc(22), math.sin(math.pi * (t - 7.53) / 0.34) * 0.75)
+    if t < 9.77:   # une pose différente sur chaque temps
+        return sc(cycle(t, 7.87, [4, 5, 21, 19, 3, 6]), zoom=1.0 + 0.02 * (t - 7.87))
     if t < 10.10:
-        return flash(scene(P2, MED_H, MED_TOP), math.sin(math.pi * (t - 9.77) / 0.33) * 0.75)
+        return flash(sc(6), math.sin(math.pi * (t - 9.77) / 0.33) * 0.75)
     if t < 11.33:
-        return scene(P2, MED_H, MED_TOP)
-    if t < 12.37:  # plan pied, la caméra avance avec un volet noir en diagonale
+        return sc(cycle(t, 10.10, [11, 9, 10, 12]))
+    if t < 12.37:  # plan pied : coup de pied, la caméra avance avec un volet noir
         u = (t - 11.33) / 1.04
-        z = lerp(0.55, 0.95, ease_io(u))
-        f = scene(P2, MED_H, MED_TOP, zoom=z, focus=(BW / 2, BH * 0.55))
+        f = sc(20, zoom=lerp(0.6, 0.95, ease_io(u)), focus=(BW / 2, BH * 0.6))
         wipe = clamp(0.6 - u * 2.2)
         if wipe > 0:
-            d = ImageDraw.Draw(f)
-            d.polygon([(0, 0), (BW * 1.3 * wipe, 0), (0, BH * 2 * wipe)], fill=(0, 0, 0))
+            ImageDraw.Draw(f).polygon([(0, 0), (BW * 1.3 * wipe, 0), (0, BH * 2 * wipe)], fill=(0, 0, 0))
         return f
-    if t < 12.90:  # gros plan sombre penché
-        z = lerp(1.9, 2.2, (t - 12.37) / 0.53)
-        return scene(P2, MED_H, MED_TOP, zoom=z, focus=FACE, rot=12, bright=0.55, bg_dark=0.7)
+    if t < 12.90:  # gros plan sombre penché (manette, regard sérieux)
+        return sc(16, zoom=lerp(1.7, 1.95, (t - 12.37) / 0.53), focus=FACE_P, rot=12, bright=0.55, bg_dark=0.7)
     if t < 13.10:
-        return flash(scene(P2, MED_H, MED_TOP, zoom=1.1, focus=FACE), 1 - (t - 12.90) / 0.2 * 0.5)
-    if t < 13.70:  # plan moyen avec petite secousse
+        return flash(sc(14, zoom=1.1, focus=FACE_P), 1 - (t - 12.90) / 0.2 * 0.5)
+    if t < 13.70:  # saut, petite secousse
         sh = 6 * math.sin(t * 60) * clamp(1 - (t - 13.1) / 0.5)
-        return scene(P2, MED_H, MED_TOP + sh, cx=BW / 2 + sh)
+        return sc(14, dy=sh, dx=sh)
     if t < 14.10:  # silhouettes en écho
         u = (t - 13.70) / 0.4
-        return scene(P2, MED_H * 0.8, MED_TOP + 120, echo=(lerp(-420, -300, u), -40, 0.95))
-    if t < 14.43:  # ombre à gauche
-        return scene(P2, MED_H, MED_TOP, echo=(-380, -120, 1.0), zoom=1.08, focus=FACE)
+        return sc(7, echo=(lerp(-420, -300, u), -40, 0.95))
+    if t < 14.43:  # dab avec ombre
+        return sc(19, echo=(-380, -120, 1.0), zoom=1.08, focus=FACE_P)
     if t < 14.73:
-        return scene(P2, MED_H, MED_TOP)
+        return sc(23)
     if t < 15.10:
-        return flash(scene(P2, MED_H, MED_TOP), math.sin(math.pi * (t - 14.73) / 0.37) * 0.8)
-    return scene(P2, MED_H, MED_TOP)
+        return flash(sc(23), math.sin(math.pi * (t - 14.73) / 0.37) * 0.8)
+    return sc(cycle(t, 15.10, [2, 1, 13, 24], every=2))
 
 
 # ------------------------------------------------- Effets "dynamiques" -----

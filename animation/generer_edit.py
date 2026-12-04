@@ -8,7 +8,8 @@ Usage : python3 generer_edit.py <video_source_pour_la_musique> <sortie.mp4>
   zooms, flashs blancs, gros plans, calés sur les mêmes moments que l'original.
 Nécessite : ffmpeg, numpy, pillow
 """
-import math, subprocess, sys, os
+import math, subprocess, sys, os, random
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 SRC = sys.argv[1]
@@ -23,7 +24,7 @@ PHRASES_INTRO = [
     (1.90, 2.87, '"hell no vezzy is"'),
     (2.87, 3.80, '"nito is better"'),
 ]
-PHRASE_FINALE = '"vinny is the best dev, comeback\ndecember first"'   # à partir de 3.80 s
+PHRASE_FINALE = '"Nokso is the best dev,\ncomeback soon"'   # à partir de 3.80 s
 SOUS_TITRE = "some of you guys are NOT ready\nfor my comeback.."        # à partir de 11.33 s
 
 # ---------------------------------------------------------------- Format ----
@@ -187,6 +188,66 @@ def render(t):
         return flash(scene(P2, MED_H, MED_TOP), math.sin(math.pi * (t - 14.73) / 0.37) * 0.8)
     return scene(P2, MED_H, MED_TOP)
 
+
+# ------------------------------------------------- Effets "dynamiques" -----
+# Temps forts de la musique (détectés automatiquement) -> zoom punch + secousse
+def detect_beats():
+    try:
+        import librosa
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", SRC, "-vn", "-ac", "1", "-ar", "22050",
+                        "/tmp/_edit_audio.wav"], check=True)
+        y, sr = librosa.load("/tmp/_edit_audio.wav", sr=22050)
+        _, b = librosa.beat.beat_track(y=y, sr=sr)
+        return list(librosa.frames_to_time(b, sr=sr))
+    except Exception:
+        return [0.07 + i * 0.4645 for i in range(40)]   # ~129 BPM
+BEATS = detect_beats()
+EDIT_START = 5.10
+rng = np.random.default_rng(7)
+GRAIN = [rng.normal(0, 1, ((BH + 1) // 2, (BW + 1) // 2)).astype(np.float32) for _ in range(6)]
+yy, xx = np.mgrid[0:BH, 0:BW]
+VIGNETTE = (1 - 0.55 * (((xx - BW / 2) / (BW * 0.75)) ** 2 + ((yy - BH / 2) / (BH * 0.8)) ** 2)).clip(0.35, 1)[..., None].astype(np.float32)
+
+def beat_hit(t):
+    """Intensité 0..1 qui retombe vite après chaque temps."""
+    past = [b for b in BEATS if b <= t]
+    if not past: return 0.0, 0
+    b = past[-1]
+    return math.exp(-(t - b) / 0.11), len(past)
+
+def post(img, t, prev):
+    edit = t >= EDIT_START
+    hit, idx = beat_hit(t)
+    if not edit: hit *= 0.35          # plus discret pendant l'intro
+    # 1) zoom punch + secousse sur le temps
+    z = 1 + 0.09 * hit
+    rnd = random.Random(idx)
+    dx, dy = (rnd.uniform(-1, 1) * 28 * hit, rnd.uniform(-1, 1) * 28 * hit) if edit else (0, 0)
+    if z > 1.001 or dx or dy:
+        cw, ch = BW / z, BH / z
+        x0, y0 = (BW - cw) / 2 + dx, (BH - ch) / 2 + dy
+        img = img.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((BW, BH), Image.BILINEAR)
+    a = np.asarray(img).astype(np.float32)
+    # 2) étalonnage noir & blanc contrasté (un peu de couleur gardée)
+    lum = (a @ np.array([0.299, 0.587, 0.114], np.float32))[..., None]
+    sat = 0.30 if not edit else 0.12
+    a = lum + (a - lum) * sat
+    a = (a - 128) * (1.18 if not edit else 1.35) + 128 + (6 if edit else 0)
+    # 3) décalage RGB sur les temps forts
+    shift = int(14 * hit) if edit else 0
+    if shift:
+        a[..., 0] = np.roll(a[..., 0], shift, axis=1)
+        a[..., 2] = np.roll(a[..., 2], -shift, axis=1)
+    # 4) vignette + grain
+    a *= VIGNETTE if edit else (0.5 + 0.5 * VIGNETTE)
+    g = GRAIN[int(t * FPS) % len(GRAIN)]
+    a += np.kron(g, np.ones((2, 2), np.float32))[:BH, :BW, None] * (9 if edit else 5)
+    out = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    # 5) petite traînée de mouvement juste après le temps
+    if edit and prev is not None and hit > 0.3:
+        out = Image.blend(out, prev, 0.35 * hit)
+    return out
+
 def caption(t):
     for a, b, txt in PHRASES_INTRO:
         if a <= t < b: return txt
@@ -201,10 +262,13 @@ ff = subprocess.Popen([
     "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
     "-shortest", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
 n = int(dur * FPS)
+prev = None
 for i in range(n):
     t = i / FPS
     frame = Image.new("RGB", (W, H), (0, 0, 0))
-    frame.paste(render(t), (0, BAND_Y0))
+    band = post(render(t), t, prev)
+    prev = band
+    frame.paste(band, (0, BAND_Y0))
     draw_caption(frame, caption(t), BAND_Y0 + int(237 * S), F_BIG)
     if t >= 11.33:
         draw_caption(frame, SOUS_TITRE, BAND_Y0 + int(318 * S), F_SMALL)

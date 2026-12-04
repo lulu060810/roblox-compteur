@@ -19,13 +19,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # ----------------------------------------------------------------- Textes ---
 # Modifie ici les phrases affichées.
 PHRASES_INTRO = [
-    (0.00, 0.97, '"crousti is the best dev"'),
-    (0.97, 1.90, '"exotiqueleny is better"'),
-    (1.90, 2.87, '"hell no vezzy is"'),
-    (2.87, 3.80, '"nito is better"'),
+    (0.00, 0.97, '"crousti est le meilleur dev"'),
+    (0.97, 1.90, '"exotiqueleny est meilleur"'),
+    (1.90, 2.87, '"n\'importe quoi, c\'est vezzy"'),
+    (2.87, 3.80, '"nito est meilleur"'),
 ]
-PHRASE_FINALE = '"Nokso is the best dev,\ncomeback soon"'   # à partir de 3.80 s
-SOUS_TITRE = "some of you guys are NOT ready\nfor my comeback.."        # à partir de 11.33 s
+PHRASE_FINALE = '"Nokso est le meilleur dev,\nde retour bientôt"'   # à partir de 3.80 s
+SOUS_TITRE = "certains d'entre vous ne sont PAS prêts\npour mon retour.."        # à partir de 11.33 s
 
 # ---------------------------------------------------------------- Format ----
 W, H, FPS = 1080, 1920, 30
@@ -82,7 +82,7 @@ def scaled(img, h):
     return _cache[key]
 
 def scene(img, char_h, top, cx=BW / 2, zoom=1.0, focus=(BW / 2, BH / 2), rot=0.0,
-          sil=False, bg_dark=0.0, bright=1.0, echo=None):
+          sil=False, bg_dark=0.0, bright=1.0, echo=None, sq=1.0):
     """Compose le dôme + personnage puis applique la caméra (zoom/rotation)."""
     # rendu à la résolution finale : on dessine directement à l'échelle zoomée
     fx, fy = focus
@@ -96,7 +96,11 @@ def scene(img, char_h, top, cx=BW / 2, zoom=1.0, focus=(BW / 2, BH / 2), rot=0.0
         black = Image.new("RGBA", ch.size, (0, 0, 0, 255)); black.putalpha(ch.getchannel("A")); ch = black
     elif bright != 1.0:
         a = ch.getchannel("A"); ch = ImageEnhance.Brightness(ch.convert("RGB")).enhance(bright).convert("RGBA"); ch.putalpha(a)
-    px, py = cam(cx - img.width * char_h / img.height / 2, top)
+    if sq != 1.0:   # écrasement (sq<1) / étirement (sq>1), pieds fixes
+        ch = ch.resize((max(1, int(ch.width * (1 + (1 - sq) * 0.5))), max(1, int(ch.height * sq))))
+        top = top + char_h * (1 - sq)
+    px, py = cam(cx, top)
+    px -= ch.width / 2
     if echo:   # ombre/silhouette décalée derrière le personnage
         dx, dy, k = echo
         e = Image.new("RGBA", ch.size, (0, 0, 0, 255)); e.putalpha(ch.getchannel("A"))
@@ -132,6 +136,15 @@ def pose(n):
     return POSES[n]
 FACE_P = (BW / 2, MED_TOP + 1250 * 0.22)
 
+INTRO_POSES = [2, 5, 10, 4]     # salut, il pointe, haussement d'épaules, bras croisés
+INTRO_K = INTRO_H / 325
+INTRO_FEET = INTRO_TOP + INTRO_H
+def isc(n, sink=0.0, **kw):
+    """Pose n dans le cadrage de l'intro, pieds au même niveau (s'accroupir = tête plus basse)."""
+    img, src_h = pose(n)
+    h = src_h * INTRO_K
+    return scene(img, h, INTRO_FEET - h + sink, **kw)
+
 def sc(n, dx=0, dy=0, **kw):
     """Plan moyen avec la pose n (ou "E" = image mains sur la bouche)."""
     if n == "E":
@@ -146,16 +159,30 @@ def cycle(t, start, seq, every=1):
 
 # ------------------------------------------------------------ Timeline -----
 def render(t):
-    # Intro : 4 fois il est debout puis se baisse
+    # Intro : 4 fois il arrive avec une pose, se tasse, s'accroupit et disparaît
     loops = [0.0, 0.97, 1.90, 2.87]
     if t < 3.80:
-        s = max(l for l in loops if l <= t)
-        u = t - s
-        sink = 1000 * ease_in((u - 0.12) / 0.5)
-        return scene(P1, INTRO_H, INTRO_TOP + sink)
-    if t < 5.10:   # dôme vide puis il se relève (4.10 -> 4.45)
-        rise = 1 - ease_out((t - 4.10) / 0.35)
-        return scene(P1, INTRO_H, INTRO_TOP + 1000 * rise)
+        i = max(k for k, l in enumerate(loops) if l <= t)
+        u = t - loops[i]
+        start_pose = INTRO_POSES[i]
+        if u < 0.10:     # arrive avec un petit rebond
+            return isc(start_pose, sq=1 + 0.06 * math.sin(math.pi * u / 0.10))
+        if u < 0.20:     # anticipation : il se tasse
+            return isc(start_pose, sq=1 - 0.10 * ease_io((u - 0.10) / 0.10))
+        # passe en pose accroupie et descend hors du cadre
+        off = INTRO_H - pose(15)[1] * INTRO_K          # part à hauteur de tête puis descend
+        sink = lerp(-off * 0.8, 900, ease_in((u - 0.20) / 0.42))
+        return isc(15, sink=sink, sq=0.95 + 0.05 * ease_out((u - 0.20) / 0.1))
+    if t < 4.10:     # dôme vide
+        return isc(15, sink=900)
+    if t < 4.40:     # il jaillit en sautant
+        u = (t - 4.10) / 0.30
+        return isc(14, sink=lerp(900, -140, ease_out(u)), sq=1 + 0.08 * (1 - u))
+    if t < 4.55:     # retombe et s'écrase un peu
+        u = (t - 4.40) / 0.15
+        return isc(14 if u < 0.5 else 1, sink=lerp(-140, 0, ease_in(min(u * 2, 1))),
+                   sq=1 - 0.12 * math.sin(math.pi * u))
+    return scene(P1, INTRO_H, INTRO_TOP, sq=1 + 0.03 * math.sin(math.pi * clamp((t - 4.55) / 0.15)))
 
     # ---- Édit : image "mains sur la bouche" (E) + les poses de poses/ ----
     if t < 5.43:   # silhouette noire

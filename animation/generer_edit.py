@@ -82,7 +82,7 @@ def scaled(img, h):
     return _cache[key]
 
 def scene(img, char_h, top, cx=BW / 2, zoom=1.0, focus=(BW / 2, BH / 2), rot=0.0,
-          sil=False, bg_dark=0.0, bright=1.0, echo=None, sq=1.0):
+          sil=False, bg_dark=0.0, bright=1.0, echo=None, sq=1.0, trail=0.0):
     """Compose le dôme + personnage puis applique la caméra (zoom/rotation)."""
     # rendu à la résolution finale : on dessine directement à l'échelle zoomée
     fx, fy = focus
@@ -106,6 +106,11 @@ def scene(img, char_h, top, cx=BW / 2, zoom=1.0, focus=(BW / 2, BH / 2), rot=0.0
         e = Image.new("RGBA", ch.size, (0, 0, 0, 255)); e.putalpha(ch.getchannel("A"))
         e = e.resize((int(ch.width * k), int(ch.height * k)))
         frame.paste(e, (int(px + dx * zoom), int(py + dy * zoom)), e)
+    if abs(trail) > 4:   # traînée : copies transparentes derrière le mouvement
+        al = ch.getchannel("A")
+        for k, op in ((1.0, 0.12), (0.66, 0.2), (0.33, 0.3)):
+            g = ch.copy(); g.putalpha(al.point(lambda v, op=op: int(v * op)))
+            frame.paste(g, (int(px), int(py - trail * k * zoom)), g)
     frame.paste(ch, (int(px), int(py)), ch)
     if rot:
         frame = frame.rotate(rot, resample=Image.BILINEAR, expand=False, fillcolor=(0, 0, 0))
@@ -136,15 +141,6 @@ def pose(n):
     return POSES[n]
 FACE_P = (BW / 2, MED_TOP + 1250 * 0.22)
 
-INTRO_POSES = [2, 5, 10, 4]     # salut, il pointe, haussement d'épaules, bras croisés
-INTRO_K = INTRO_H / 325
-INTRO_FEET = INTRO_TOP + INTRO_H
-def isc(n, sink=0.0, **kw):
-    """Pose n dans le cadrage de l'intro, pieds au même niveau (s'accroupir = tête plus basse)."""
-    img, src_h = pose(n)
-    h = src_h * INTRO_K
-    return scene(img, h, INTRO_FEET - h + sink, **kw)
-
 def sc(n, dx=0, dy=0, **kw):
     """Plan moyen avec la pose n (ou "E" = image mains sur la bouche)."""
     if n == "E":
@@ -158,31 +154,42 @@ def cycle(t, start, seq, every=1):
     return seq[k % len(seq)]
 
 # ------------------------------------------------------------ Timeline -----
-def render(t):
-    # Intro : 4 fois il arrive avec une pose, se tasse, s'accroupit et disparaît
+def intro_motion(t):
+    """Renvoie (descente en px, écrasement) du personnage debout pendant l'intro."""
     loops = [0.0, 0.97, 1.90, 2.87]
+    if t < 0:
+        return 0.0, 1.0
     if t < 3.80:
-        i = max(k for k, l in enumerate(loops) if l <= t)
-        u = t - loops[i]
-        start_pose = INTRO_POSES[i]
-        if u < 0.10:     # arrive avec un petit rebond
-            return isc(start_pose, sq=1 + 0.06 * math.sin(math.pi * u / 0.10))
-        if u < 0.20:     # anticipation : il se tasse
-            return isc(start_pose, sq=1 - 0.10 * ease_io((u - 0.10) / 0.10))
-        # passe en pose accroupie et descend hors du cadre
-        off = INTRO_H - pose(15)[1] * INTRO_K          # part à hauteur de tête puis descend
-        sink = lerp(-off * 0.8, 900, ease_in((u - 0.20) / 0.42))
-        return isc(15, sink=sink, sq=0.95 + 0.05 * ease_out((u - 0.20) / 0.1))
-    if t < 4.10:     # dôme vide
-        return isc(15, sink=900)
-    if t < 4.40:     # il jaillit en sautant
-        u = (t - 4.10) / 0.30
-        return isc(14, sink=lerp(900, -140, ease_out(u)), sq=1 + 0.08 * (1 - u))
-    if t < 4.55:     # retombe et s'écrase un peu
-        u = (t - 4.40) / 0.15
-        return isc(14 if u < 0.5 else 1, sink=lerp(-140, 0, ease_in(min(u * 2, 1))),
-                   sq=1 - 0.12 * math.sin(math.pi * u))
-    return scene(P1, INTRO_H, INTRO_TOP, sq=1 + 0.03 * math.sin(math.pi * clamp((t - 4.55) / 0.15)))
+        u = t - max([0.0] + [l for l in loops if l <= t])
+        if u < 0.10:     # il réapparaît en se posant (petit écrasement qui rebondit)
+            k = u / 0.10
+            return 0.0, 1 - 0.07 * math.sin(math.pi * k) * (1 - k * 0.5)
+        if u < 0.20:     # anticipation : il plie les genoux
+            k = ease_io((u - 0.10) / 0.10)
+            return 25 * k, 1 - 0.10 * k
+        # chute : accélère, s'étire vers le bas
+        k = clamp((u - 0.20) / 0.40)
+        return 25 + 1100 * ease_in(k), 0.90 + 0.22 * ease_out(k * 2)
+    if t < 4.10:
+        return 1125.0, 1.0
+    if t < 4.38:         # il jaillit, étiré, et dépasse un peu en haut
+        k = (t - 4.10) / 0.28
+        return lerp(1125, -110, ease_out(k)), 1.16 - 0.16 * k
+    if t < 4.52:         # retombe
+        k = (t - 4.38) / 0.14
+        return lerp(-110, 0, ease_in(k)), 1.0 + 0.04 * k
+    if t < 4.64:         # réception : écrasement
+        k = (t - 4.52) / 0.12
+        return 18 * math.sin(math.pi * k), 1 - 0.13 * math.sin(math.pi * k)
+    k = clamp((t - 4.64) / 0.30)  # petit rebond amorti
+    return 0.0, 1 + 0.035 * math.sin(math.pi * 2 * k) * (1 - k)
+
+def render(t):
+    # Intro : personnage debout -> il tombe / revient (voir intro_motion)
+    if t < 5.10:
+        sink, sq = intro_motion(t)
+        v = sink - intro_motion(t - 1 / FPS)[0]          # vitesse (px / image)
+        return scene(P1, INTRO_H, INTRO_TOP + sink, sq=sq, trail=clamp(v * 1.6, -260, 260))
 
     # ---- Édit : image "mains sur la bouche" (E) + les poses de poses/ ----
     if t < 5.43:   # silhouette noire

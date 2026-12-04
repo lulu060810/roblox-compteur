@@ -1,0 +1,213 @@
+"""Reproduit l'édit "il se baisse / il se relève" avec les personnages fournis.
+
+Usage : python3 generer_edit.py <video_source_pour_la_musique> <sortie.mp4>
+
+- Intro (0 -> ~5 s) : personnage.png debout dans le dôme blanc, il se baisse
+  4 fois (une phrase par fois) puis se relève.
+- Édit (après qu'il s'est relevé) : personnage_edit.png avec silhouette noire,
+  zooms, flashs blancs, gros plans, calés sur les mêmes moments que l'original.
+Nécessite : ffmpeg, numpy, pillow
+"""
+import math, subprocess, sys, os
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+
+SRC = sys.argv[1]
+OUT = sys.argv[2] if len(sys.argv) > 2 else "personnage_edit.mp4"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# ----------------------------------------------------------------- Textes ---
+# Modifie ici les phrases affichées.
+PHRASES_INTRO = [
+    (0.00, 0.97, '"crousti is the best dev"'),
+    (0.97, 1.90, '"exotiqueleny is better"'),
+    (1.90, 2.87, '"hell no vezzy is"'),
+    (2.87, 3.80, '"nito is better"'),
+]
+PHRASE_FINALE = '"vinny is the best dev, comeback\ndecember first"'   # à partir de 3.80 s
+SOUS_TITRE = "some of you guys are NOT ready\nfor my comeback.."        # à partir de 11.33 s
+
+# ---------------------------------------------------------------- Format ----
+W, H, FPS = 1080, 1920, 30
+S = W / 576                      # échelle par rapport à la vidéo d'origine (576x1024)
+BAND_Y0, BAND_Y1 = int(263 * H / 1024), int(783 * H / 1024)   # zone d'image (bandes noires autour)
+BW, BH = W, BAND_Y1 - BAND_Y0
+
+def load(name):
+    im = Image.open(os.path.join(HERE, name)).convert("RGBA")
+    return im.crop(im.getchannel("A").point(lambda a: 255 if a > 10 else 0).getbbox())
+
+P1 = load("personnage.png")        # debout
+P2 = load("personnage_edit.png")   # mains sur la bouche
+
+# Dôme blanc "low poly" sur fond noir (comme l'original).
+# Dessiné sur une grande toile (marge PAD autour) pour pouvoir dézoomer sans bords noirs.
+PADX, PADY = BW, BH
+def make_dome():
+    CW, CH = BW + 2 * PADX, BH + 2 * PADY
+    mask = Image.new("L", (CW, CH), 0)
+    d = ImageDraw.Draw(mask)
+    cx, top, rx, ry = PADX + BW / 2, PADY + 127 * S, 560 * S, 340 * S   # sommet ~y=390 dans l'original
+    pts = [(cx + rx * math.cos(math.pi + math.pi * i / 12), top + ry + ry * math.sin(math.pi + math.pi * i / 12))
+           for i in range(13)]
+    pts = [(0, pts[0][1] + 400)] + pts + [(CW, pts[-1][1] + 400), (CW, CH), (0, CH)]
+    d.polygon(pts, fill=255)
+    grad = Image.linear_gradient("L").resize((CW, CH)).point(lambda v: 250 - int(v * 0.12))
+    white = Image.merge("RGB", [grad] * 3)
+    return Image.composite(white, Image.new("RGB", (CW, CH), (0, 0, 0)), mask)
+DOME = make_dome()
+
+FONT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+F_BIG = ImageFont.truetype(FONT, int(24 * S))
+F_SMALL = ImageFont.truetype(FONT, int(15 * S))
+
+def draw_caption(frame, text, y, font):
+    d = ImageDraw.Draw(frame)
+    d.multiline_text((W / 2, y), text, font=font, fill="white", anchor="ma", align="center",
+                     stroke_width=max(3, int(font.size * 0.12)), stroke_fill="black", spacing=4)
+
+# ------------------------------------------------------------- Helpers -----
+def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
+def ease_in(t): t = clamp(t); return t * t * t
+def ease_out(t): t = clamp(t); return 1 - (1 - t) ** 3
+def ease_io(t): t = clamp(t); return 0.5 - 0.5 * math.cos(math.pi * t)
+def lerp(a, b, t): return a + (b - a) * t
+
+_cache = {}
+def scaled(img, h):
+    key = (id(img), int(h))
+    if key not in _cache:
+        if len(_cache) > 40: _cache.clear()
+        _cache[key] = img.resize((int(img.width * h / img.height), int(h)), Image.BILINEAR)
+    return _cache[key]
+
+def scene(img, char_h, top, cx=BW / 2, zoom=1.0, focus=(BW / 2, BH / 2), rot=0.0,
+          sil=False, bg_dark=0.0, bright=1.0, echo=None):
+    """Compose le dôme + personnage puis applique la caméra (zoom/rotation)."""
+    # rendu à la résolution finale : on dessine directement à l'échelle zoomée
+    fx, fy = focus
+    def cam(x, y): return ((x - fx) * zoom + BW / 2, (y - fy) * zoom + BH / 2)
+    x0, y0 = fx - BW / 2 / zoom + PADX, fy - BH / 2 / zoom + PADY
+    frame = DOME.crop((int(x0), int(y0), int(x0 + BW / zoom), int(y0 + BH / zoom))).resize((BW, BH), Image.BILINEAR)
+    if bg_dark:
+        frame = Image.blend(frame, Image.new("RGB", (BW, BH), (20, 20, 20)), bg_dark)
+    ch = scaled(img, char_h * zoom)
+    if sil:
+        black = Image.new("RGBA", ch.size, (0, 0, 0, 255)); black.putalpha(ch.getchannel("A")); ch = black
+    elif bright != 1.0:
+        a = ch.getchannel("A"); ch = ImageEnhance.Brightness(ch.convert("RGB")).enhance(bright).convert("RGBA"); ch.putalpha(a)
+    px, py = cam(cx - img.width * char_h / img.height / 2, top)
+    if echo:   # ombre/silhouette décalée derrière le personnage
+        dx, dy, k = echo
+        e = Image.new("RGBA", ch.size, (0, 0, 0, 255)); e.putalpha(ch.getchannel("A"))
+        e = e.resize((int(ch.width * k), int(ch.height * k)))
+        frame.paste(e, (int(px + dx * zoom), int(py + dy * zoom)), e)
+    frame.paste(ch, (int(px), int(py)), ch)
+    if rot:
+        frame = frame.rotate(rot, resample=Image.BILINEAR, expand=False, fillcolor=(0, 0, 0))
+        frame = frame.resize((int(BW * 1.15), int(BH * 1.15))).crop(
+            (int(BW * .075), int(BH * .075), int(BW * .075) + BW, int(BH * .075) + BH))
+    return frame
+
+def flash(frame, amount):
+    return Image.blend(frame, Image.new("RGB", frame.size, (255, 255, 255)), clamp(amount)) if amount > 0 else frame
+
+# Cadrages
+INTRO_H, INTRO_TOP = 1500, 45 * S          # debout, cadré buste (comme l'original)
+MED_H, MED_TOP = 1700, 10 * S              # plan moyen image 2
+FACE = (BW / 2, MED_TOP + 1700 * 0.25)     # visage dans le plan moyen
+
+# ------------------------------------------------------------ Timeline -----
+def render(t):
+    # Intro : 4 fois il est debout puis se baisse
+    loops = [0.0, 0.97, 1.90, 2.87]
+    if t < 3.80:
+        s = max(l for l in loops if l <= t)
+        u = t - s
+        sink = 1000 * ease_in((u - 0.12) / 0.5)
+        return scene(P1, INTRO_H, INTRO_TOP + sink)
+    if t < 5.10:   # dôme vide puis il se relève (4.10 -> 4.45)
+        rise = 1 - ease_out((t - 4.10) / 0.35)
+        return scene(P1, INTRO_H, INTRO_TOP + 1000 * rise)
+
+    # ---- Édit avec l'autre image ----
+    if t < 5.43:   # silhouette noire
+        return scene(P2, MED_H, MED_TOP, sil=True)
+    if t < 5.80:   # silhouette, zoom rapide
+        z = lerp(1.0, 1.5, ease_io((t - 5.43) / 0.37))
+        return scene(P2, MED_H, MED_TOP, sil=True, zoom=z, focus=FACE)
+    if t < 6.17:   # fondu au noir
+        k = (t - 5.80) / 0.37
+        f = scene(P2, MED_H, MED_TOP, sil=True, zoom=1.5 + 0.2 * k, focus=FACE)
+        return Image.blend(f, Image.new("RGB", f.size, (0, 0, 0)), clamp(k * 1.1))
+    if t < 6.50:   # personnage dans l'ombre
+        return scene(P2, MED_H, MED_TOP, bg_dark=0.85, bright=0.45,
+                     zoom=lerp(1.15, 1.05, (t - 6.17) / 0.33), focus=FACE)
+    if t < 6.73:   # flash blanc
+        f = scene(P2, MED_H, MED_TOP, zoom=2.6, focus=FACE)
+        return flash(f, 1 - (t - 6.50) / 0.23 * 0.6)
+    if t < 7.07:   # très gros plan visage
+        z = lerp(2.6, 3.0, (t - 6.73) / 0.34)
+        return scene(P2, MED_H, MED_TOP, zoom=z, focus=(FACE[0], FACE[1] + 40), rot=-6)
+    if t < 7.53:   # plan rapproché, dézoom
+        z = lerp(1.5, 1.05, ease_out((t - 7.07) / 0.45))
+        return scene(P2, MED_H, MED_TOP, zoom=z, focus=FACE)
+    if t < 7.87:
+        return flash(scene(P2, MED_H, MED_TOP), math.sin(math.pi * (t - 7.53) / 0.34) * 0.75)
+    if t < 9.77:
+        return scene(P2, MED_H, MED_TOP, zoom=1.0 + 0.02 * (t - 7.87))
+    if t < 10.10:
+        return flash(scene(P2, MED_H, MED_TOP), math.sin(math.pi * (t - 9.77) / 0.33) * 0.75)
+    if t < 11.33:
+        return scene(P2, MED_H, MED_TOP)
+    if t < 12.37:  # plan pied, la caméra avance avec un volet noir en diagonale
+        u = (t - 11.33) / 1.04
+        z = lerp(0.55, 0.95, ease_io(u))
+        f = scene(P2, MED_H, MED_TOP, zoom=z, focus=(BW / 2, BH * 0.55))
+        wipe = clamp(0.6 - u * 2.2)
+        if wipe > 0:
+            d = ImageDraw.Draw(f)
+            d.polygon([(0, 0), (BW * 1.3 * wipe, 0), (0, BH * 2 * wipe)], fill=(0, 0, 0))
+        return f
+    if t < 12.90:  # gros plan sombre penché
+        z = lerp(1.9, 2.2, (t - 12.37) / 0.53)
+        return scene(P2, MED_H, MED_TOP, zoom=z, focus=FACE, rot=12, bright=0.55, bg_dark=0.7)
+    if t < 13.10:
+        return flash(scene(P2, MED_H, MED_TOP, zoom=1.1, focus=FACE), 1 - (t - 12.90) / 0.2 * 0.5)
+    if t < 13.70:  # plan moyen avec petite secousse
+        sh = 6 * math.sin(t * 60) * clamp(1 - (t - 13.1) / 0.5)
+        return scene(P2, MED_H, MED_TOP + sh, cx=BW / 2 + sh)
+    if t < 14.10:  # silhouettes en écho
+        u = (t - 13.70) / 0.4
+        return scene(P2, MED_H * 0.8, MED_TOP + 120, echo=(lerp(-420, -300, u), -40, 0.95))
+    if t < 14.43:  # ombre à gauche
+        return scene(P2, MED_H, MED_TOP, echo=(-380, -120, 1.0), zoom=1.08, focus=FACE)
+    if t < 14.73:
+        return scene(P2, MED_H, MED_TOP)
+    if t < 15.10:
+        return flash(scene(P2, MED_H, MED_TOP), math.sin(math.pi * (t - 14.73) / 0.37) * 0.8)
+    return scene(P2, MED_H, MED_TOP)
+
+def caption(t):
+    for a, b, txt in PHRASES_INTRO:
+        if a <= t < b: return txt
+    return PHRASE_FINALE
+
+# --------------------------------------------------------------- Rendu -----
+dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                     "-of", "csv=p=0", SRC]).decode().strip())
+ff = subprocess.Popen([
+    "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+    "-r", str(FPS), "-i", "-", "-i", SRC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
+    "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+    "-shortest", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
+n = int(dur * FPS)
+for i in range(n):
+    t = i / FPS
+    frame = Image.new("RGB", (W, H), (0, 0, 0))
+    frame.paste(render(t), (0, BAND_Y0))
+    draw_caption(frame, caption(t), BAND_Y0 + int(237 * S), F_BIG)
+    if t >= 11.33:
+        draw_caption(frame, SOUS_TITRE, BAND_Y0 + int(318 * S), F_SMALL)
+    ff.stdin.write(frame.tobytes())
+ff.stdin.close(); ff.wait()
+print("OK ->", OUT, n, "images")

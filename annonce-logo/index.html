@@ -240,6 +240,8 @@
     <g id="cuCam">
       <path id="cuGhost" fill="none" stroke="#ff2d3f" stroke-linejoin="round" opacity="0"/>
       <g id="cuHandles"></g>
+      <g id="cuHandles2"></g>
+      <g id="cuSel"></g>
       <g id="cuPulse"></g>
     </g>
     <g id="cuLabel"></g>
@@ -320,7 +322,7 @@ function arc(p, a, b, bend = .18) {
 // 1 ancien logo 0–3.4 | 2 la lumière 3.4–6.2 | 3 croquis 6.2–10.5 | 4 gros plans 10.5–16.5
 // 5 nouveau logo + texte retiré 16.5–26.3 | « Mais pendant les fêtes… » | version Noël → fin
 const T2 = 3.4, T3 = 6.2;
-const OPEN = 1.0, MORPH = 1.2, CU = 1.9, OV = 1.9;  // scene 4: old logo, morph, 3 close-ups, full view
+const OPEN = 1.0, ST = [1.8, 2.4, 2.0, 2.0], OV = 2.2;  // scene 4: old logo, 4 editing steps, full view
 const XM = 11.8;                       // start of the Christmas part (relative to T5)
 let T4, T5, DURATION;                  // set once the sketch length is known
 
@@ -378,7 +380,7 @@ let tt = .3; const GAP = .08;
 for (const s of strokeList) { s.t0 = tt; s.t1 = tt + s.dur; tt = s.t1 + GAP; }
 const SKETCH_END = tt;
 T4 = T3 + SKETCH_END + .5;
-T5 = T4 + OPEN + MORPH + 3 * CU + OV;
+T5 = T4 + OPEN + ST.reduce((a, b) => a + b, 0) + OV;
 DURATION = T5 + XM + 7.4;
 
 // scene 4: editable copy of the real monogram path
@@ -405,38 +407,41 @@ function nodesOf(subs) {
   }));
 }
 const thin = (list, d) => list.filter((n, i) => i === 0 || Math.hypot(n.a[0] - list[i - 1].a[0], n.a[1] - list[i - 1].a[1]) > d);
-const OLDNODES = nodesOf([MONO]), NEWNODES = thin(nodesOf(parseAll(PATHS.new.d)), 16);
+const OLDNODES = nodesOf([MONO]);
 
-// scene 4: real morph old -> new, computed from signed distance fields
+// scene 4: the old monogram is edited step by step (signed distance fields of each piece)
 const SDFD = (() => {
   const dec = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };
-  return { o: dec(SDF.old), n: dec(SDF.new) };
+  return { uo: dec(SDF.uo), go: dec(SDF.go), un: dec(SDF.un), gn: dec(SDF.gn) };
 })();
 const MCV = $('morphCv'), MCTX = MCV.getContext('2d'), MIMG = MCTX.createImageData(1920, 1080);
-const ZK = 1 / (2 * 95 * 95);
-function pAt(X, Y, zones, pAll) {
-  let p = pAll;
-  for (const z of zones) { if (z.P <= 0) continue; const dx = X - z.c[0], dy = Y - z.c[1]; const v = z.P * Math.exp(-(dx * dx + dy * dy) * ZK); if (v > p) p = v; }
-  return p;
+function smp(F, X, Y) {
+  const { w, h, x0, y0, res, scale } = SDF;
+  const gx = (X - x0) * res - .5, gy = (Y - y0) * res - .5, ix = Math.floor(gx), iy = Math.floor(gy);
+  if (ix < 0 || iy < 0 || ix >= w - 1 || iy >= h - 1) return 60;
+  const fx = gx - ix, fy = gy - iy, k = iy * w + ix;
+  return ((F[k] * (1 - fx) + F[k + 1] * fx) * (1 - fy) + (F[k + w] * (1 - fx) + F[k + w + 1] * fx) * fy) / scale;
 }
-function drawMorph(cx, cy, Z, zones, pAll, lineOp) {
+function boxD(X, Y, b) {
+  const qx = Math.abs(X - (b[0] + b[2]) / 2) - (b[2] - b[0]) / 2, qy = Math.abs(Y - (b[1] + b[3]) / 2) - (b[3] - b[1]) / 2;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0);
+}
+function fieldAt(X, Y, S) {
+  const u = Math.min(smp(SDFD.uo, X - S.du, Y), boxD(X, Y, S.bar));
+  const U = S.pU > 0 ? u + (smp(SDFD.un, X, Y) - u) * S.pU : u;
+  const g = smp(SDFD.go, X, Y);
+  const G = S.pG > 0 ? g + (smp(SDFD.gn, X, Y) - g) * S.pG : g;
+  return Math.min(U, G);
+}
+function drawField(cx, cy, Z, S, lineOp) {
   const D = MIMG.data; D.fill(0);
-  const { w, h, x0, y0, res, scale } = SDF, O = SDFD.o, N = SDFD.n, inv = 1 / scale;
-  const sx0 = Math.max(0, Math.floor(960 + Z * (x0 - cx))), sx1 = Math.min(1920, Math.ceil(960 + Z * (x0 + w / res - cx)));
-  const sy0 = Math.max(0, Math.floor(540 + Z * (y0 - cy))), sy1 = Math.min(1080, Math.ceil(540 + Z * (y0 + h / res - cy)));
+  const sx0 = Math.max(0, Math.floor(960 + Z * (320 - cx))), sx1 = Math.min(1920, Math.ceil(960 + Z * (940 - cx)));
+  const sy0 = Math.max(0, Math.floor(540 + Z * (250 - cy))), sy1 = Math.min(1080, Math.ceil(540 + Z * (810 - cy)));
   for (let sy = sy0; sy < sy1; sy++) {
-    const Y = cy + (sy + .5 - 540) / Z, gy = (Y - y0) * res - .5, iy = Math.floor(gy);
-    if (iy < 0 || iy >= h - 1) continue;
-    const fy = gy - iy;
+    const Y = cy + (sy + .5 - 540) / Z;
     for (let sx = sx0; sx < sx1; sx++) {
-      const X = cx + (sx + .5 - 960) / Z, gx = (X - x0) * res - .5, ix = Math.floor(gx);
-      if (ix < 0 || ix >= w - 1) continue;
-      const fx = gx - ix, k = iy * w + ix;
-      const o = ((O[k] * (1 - fx) + O[k + 1] * fx) * (1 - fy) + (O[k + w] * (1 - fx) + O[k + w + 1] * fx) * fy) * inv;
-      const n = ((N[k] * (1 - fx) + N[k + 1] * fx) * (1 - fy) + (N[k + w] * (1 - fx) + N[k + w + 1] * fx) * fy) * inv;
-      if (o * Z > 2 && n * Z > 2) continue;
-      const p = pAt(X, Y, zones, pAll);
-      const e = (o + (n - o) * p) * Z;
+      const X = cx + (sx + .5 - 960) / Z;
+      const e = fieldAt(X, Y, S) * Z;
       if (e > 2) continue;
       const a = clamp(.5 - e), r = lineOp * clamp(1.15 - Math.abs(e) * .95);
       const A = r + a * (1 - r);
@@ -447,19 +452,17 @@ function drawMorph(cx, cy, Z, zones, pAll, lineOp) {
   }
   MCTX.putImageData(MIMG, 0, 0);
 }
-const ZONES = [
-  { c: [560, 600], pt: [559, 609], label: 'U et G séparés', zoom: [2.0, 2.15] },
-  { c: [850, 490], pt: [888, 473], label: 'Angles adoucis', zoom: [2.1, 2.25] },
-  { c: [440, 500], pt: [358, 470], label: 'Traits plus épais', zoom: [2.0, 2.15] },
-];
+const NEWU_NODES = thin(nodesOf(parseAll(PATHS.new.U)), 16), NEWG_NODES = thin(nodesOf(parseAll(PATHS.new.G)), 16);
+const BAR0 = [663, 293, 734, 432.5];
+const STEP_LABELS = ['1 · On sépare le U et le G', '2 · La barre passe du G au U', '3 · Le U s’arrondit et s’épaissit', '4 · Le G est redessiné'];
 function drawLabel(text, op) {
   const g = $('cuLabel'); g.innerHTML = '';
   if (op <= 0) return;
   const fs = 34, padX = 26, h = 64, w = text.length * fs * .55 + padX * 2;
-  const gg = el('g', { opacity: clamp(op * 1.5), transform: `translate(0 ${(1 - outC(op)) * 18})` }, g);
-  el('rect', { x: 960 - w / 2 + 3, y: 912 + 5, width: w, height: h, rx: h / 2, fill: '#000', opacity: .35, filter: 'url(#soft6)' }, gg);
-  el('rect', { x: 960 - w / 2, y: 912, width: w, height: h, rx: h / 2, fill: RED }, gg);
-  const tx = el('text', { x: 960, y: 912 + h * .67, 'text-anchor': 'middle', fill: '#fff', 'font-size': fs, 'font-weight': 700, 'font-family': 'Inter, system-ui, sans-serif' }, gg);
+  const gg = el('g', { opacity: clamp(op * 1.5), transform: `translate(0 ${(1 - outC(op)) * -18})` }, g);
+  el('rect', { x: 960 - w / 2 + 3, y: 52 + 5, width: w, height: h, rx: h / 2, fill: '#000', opacity: .35, filter: 'url(#soft6)' }, gg);
+  el('rect', { x: 960 - w / 2, y: 52, width: w, height: h, rx: h / 2, fill: RED }, gg);
+  const tx = el('text', { x: 960, y: 52 + h * .67, 'text-anchor': 'middle', fill: '#fff', 'font-size': fs, 'font-weight': 700, 'font-family': 'Inter, system-ui, sans-serif' }, gg);
   tx.textContent = text;
 }
 
@@ -650,62 +653,94 @@ function render(t) {
     $('pencilShadow').setAttribute('opacity', .3 - L * .1);
   }
 
-  // ---- SCENE 4 : l'ancien UG se transforme en nouveau, puis gros plans avant / après ----
+  // ---- SCENE 4 : on retravaille l'ancien UG étape par étape ----
   if (t >= T4 && t < T5) {
-    const v4 = t - T4, C0 = OPEN + MORPH, C1 = C0 + 3 * CU;
-    let Zc, cx, cy, pAll = 0, lineOp = 1, ap = 1, zi = -1, v = 0, ghost = 0;
-    if (v4 < OPEN) {
-      Zc = lerp(1.2, 1.28, inOut(seg(v4, 0, OPEN))); cx = MONO_C[0]; cy = MONO_C[1];
-      lineOp = seg(v4, .1, .45); ap = seg(v4, .2, .75);
-    } else if (v4 < C0) {
-      v = v4 - OPEN;
-      const k = inOut(seg(v, .15, .95));
-      pAll = k;
-      Zc = 1.28 + .06 * Math.sin(k * Math.PI); cx = MONO_C[0]; cy = MONO_C[1];
-      ap = 1 - seg(v, .05, .2) + seg(v, .95, 1.15);
-    } else if (v4 < C1) {
-      pAll = 1;
-      zi = Math.min(2, Math.floor((v4 - C0) / CU)); v = v4 - C0 - zi * CU;
-      const z = ZONES[zi], q = inOut(seg(v, 0, CU));
-      Zc = lerp(z.zoom[0], z.zoom[1], q);
-      cx = z.c[0] + lerp(-15, 15, q); cy = z.c[1] + 25;
-      ghost = seg(v, .15, .45) * (1 - seg(v, 1.7, 1.9));
-    } else {
-      pAll = 1;
-      v = v4 - C1;
-      const k = inOut(seg(v, .7, OV));
-      const endC = [MONO_C[0] - (OLD_MC[0] - 960) / OLD_S, MONO_C[1] - (OLD_MC[1] - 540) / OLD_S];
-      Zc = lerp(1.28, OLD_S, k); cx = lerp(MONO_C[0], endC[0], k); cy = lerp(MONO_C[1], endC[1], k);
-      ghost = seg(v, 0, .25) * (1 - seg(v, .8, 1.2));
-      lineOp = 1 - seg(v, 1.0, 1.6); ap = 1 - seg(v, .8, 1.3);
-    }
-    drawMorph(cx, cy, Zc, [], pAll, lineOp);
+    const v4 = t - T4;
+    const starts = [OPEN]; for (let i = 0; i < 3; i++) starts.push(starts[i] + ST[i]);
+    const C1 = starts[3] + ST[3];
+    const vs = starts.map(s => v4 - s);                      // local time of each step
+    const step = v4 < OPEN ? -1 : (v4 >= C1 ? 4 : [0, 1, 2, 3].filter(i => vs[i] >= 0).pop());
+    // ---- shape state
+    const du = -26 * inOut(seg(vs[0], .9, 1.45));
+    const mv = inOut(seg(vs[1], .85, 1.35)), rs = inOut(seg(vs[1], 1.6, 2.1));
+    const bx0 = lerp(BAR0[0], 589, mv);
+    const bar = [bx0, 293, lerp(bx0 + 71, 698, rs), lerp(432.5, 500, rs)];
+    const pU = inOut(seg(vs[2], .6, 1.5)), pG = inOut(seg(vs[3], .6, 1.5));
+    const S = { du, bar, pU, pG };
+    // ---- camera
+    const UC = [528, 470], GC = [703, 585];
+    let Zc, cx, cy;
+    const zA = lerp(1.3, 1.38, inOut(seg(v4, 0, OPEN)));
+    const kU = inOut(seg(vs[2], 0, .7)), kG = inOut(seg(vs[3], 0, .7)), kW = inOut(seg(v4 - C1, 0, .7)), kO = inOut(seg(v4 - C1, 1.25, OV));
+    Zc = lerp(zA, 1.5, inOut(seg(vs[0], 0, .8)));
+    Zc = lerp(Zc, 1.85, kU);
+    cx = lerp(MONO_C[0], UC[0], kU); cy = lerp(MONO_C[1], UC[1], kU);
+    cx = lerp(cx, GC[0], kG); cy = lerp(cy, GC[1], kG);
+    Zc = lerp(Zc, 1.3, kW); cx = lerp(cx, MONO_C[0], kW); cy = lerp(cy, MONO_C[1], kW);
+    const endC = [MONO_C[0] - (OLD_MC[0] - 960) / OLD_S, MONO_C[1] - (OLD_MC[1] - 540) / OLD_S];
+    Zc = lerp(Zc, OLD_S, kO); cx = lerp(cx, endC[0], kO); cy = lerp(cy, endC[1], kO);
+    const vo = v4 - C1;
+    const lineOp = seg(v4, .1, .45) * (1 - seg(vo, 1.25, 1.75));
+    drawField(cx, cy, Zc, S, lineOp);
     $('cuCam').setAttribute('transform', `translate(960 540) scale(${Zc}) translate(${-cx} ${-cy})`);
     const map = (x, y) => [960 + Zc * (x - cx), 540 + Zc * (y - cy)];
-    // old outline as a dashed red ghost
+    const inv = 1 / Zc;
+    // ---- anchors
+    const vis = n => Math.abs(n.a[0] - cx) < 1000 / Zc && Math.abs(n.a[1] - cy) < 600 / Zc;
+    const apOld = seg(v4, .2, .75) * (1 - seg(vs[0], 0, .3));
+    const apU = seg(vs[2], 1.45, 1.8) * (1 - seg(vo, .5, .9)), apG = seg(vs[3], 1.45, 1.8) * (1 - seg(vo, .5, .9));
+    if (apOld > 0) drawEditor($('cuHandles'), { ap: apOld, items: OLDNODES.filter(vis), inv });
+    else drawEditor($('cuHandles'), { ap: apU, items: NEWU_NODES.filter(vis), inv });
+    drawEditor($('cuHandles2'), { ap: apG, items: NEWG_NODES.filter(vis), inv });
+    // ---- ghost of the old outline in the final view (before / after)
+    const ghost = seg(vo, .35, .65) * (1 - seg(vo, 1.25, 1.55));
     const gh = $('cuGhost');
-    gh.setAttribute('opacity', ghost * .95);
-    gh.setAttribute('stroke-width', 2.2 / Zc);
-    gh.setAttribute('stroke-dasharray', `${9 / Zc} ${7 / Zc}`);
-    gh.setAttribute('stroke-dashoffset', -t * 40 / Zc);
-    const Wv = 1000 / Zc, Hv = 600 / Zc, items = [];
-    const list = pAll < .5 ? OLDNODES : NEWNODES;
-    list.forEach(n => { if (Math.abs(n.a[0] - cx) < Wv && Math.abs(n.a[1] - cy) < Hv) items.push({ a: n.a, h: n.h }); });
-    items.sort((A, B) => A.a[0] - B.a[0]);
-    if (zi >= 0) {
-      const z = ZONES[zi];
-      ap = seg(v, .05, .4) * (1 - seg(v, 1.7, 1.9));
-      const [gx, gy] = map(...z.pt);
-      const cur = v < .65 ? arc(inOut(seg(v, .2, .65)), [1550, 1020], [gx, gy]) : (v < 1.45 ? [gx, gy] : arc(inOut(seg(v, 1.45, 1.9)), [gx, gy], [gx + 200, gy + 160]));
-      setCursor(cur[0], cur[1], seg(v, .15, .3) * (1 - seg(v, 1.7, 1.9)), v > .65 && v < .8 ? 1 : 0);
-      if (v > .7) items.push({ a: z.pt, h: [], sel: true });
-      // click pulse
-      const cp = seg(v, .7, 1.1);
-      const cg = $('cuPulse'); cg.innerHTML = '';
-      if (cp > 0 && cp < 1) el('circle', { cx: z.pt[0], cy: z.pt[1], r: (8 + 34 * outC(cp)) / Zc, fill: 'none', stroke: RED, 'stroke-width': 2 / Zc, opacity: 1 - cp }, cg);
-      drawLabel(z.label, seg(v, .8, 1.15) * (1 - seg(v, 1.65, 1.85)));
-    } else { drawLabel('', 0); $('cuPulse').innerHTML = ''; }
-    drawEditor($('cuHandles'), { outline: null, ap, items, inv: 1 / Zc });
+    gh.setAttribute('opacity', ghost * .95); gh.setAttribute('stroke-width', 2.2 * inv);
+    gh.setAttribute('stroke-dasharray', `${9 * inv} ${7 * inv}`); gh.setAttribute('stroke-dashoffset', -t * 40 * inv);
+    // ---- cursor, selection boxes, labels
+    const sel = $('cuSel'); sel.innerHTML = '';
+    const pulse = $('cuPulse'); pulse.innerHTML = '';
+    const click = (pt, v, at) => { const cp = seg(v, at, at + .4); if (cp > 0 && cp < 1) el('circle', { cx: pt[0], cy: pt[1], r: (8 + 30 * outC(cp)) * inv, fill: 'none', stroke: RED, 'stroke-width': 2 * inv, opacity: 1 - cp }, pulse); };
+    const OFF = [1600, 1050];
+    let cur = null, press = 0, cop = 0;
+    if (step === 0) {
+      const v = vs[0], P = [420 + du, 500];
+      const sp = map(...P);
+      cur = v < .6 ? arc(inOut(seg(v, .15, .6)), OFF, map(420, 500)) : (v < 1.5 ? sp : arc(inOut(seg(v, 1.5, 1.8)), sp, [sp[0] - 220, sp[1] + 260]));
+      press = (v > .6 && v < .68) || (v > .9 && v < 1.45) ? 1 : 0; cop = seg(v, .1, .25) * (1 - seg(v, 1.6, 1.8));
+      click([420, 500], v, .6);
+      drawSel(el('g', {}, sel), [384 + du - 6, 287, 190, 426], seg(v, .62, .95) * (1 - seg(v, 1.55, 1.8)), inv, 'U');
+    } else if (step === 1) {
+      const v = vs[1], mid = [(bar[0] + bar[2]) / 2, 362], corner = [bar[2], bar[3]];
+      const pm = map(...mid), pc = map(...corner);
+      if (v < .55) cur = arc(inOut(seg(v, .1, .55)), OFF, map(698.5, 362));
+      else if (v < 1.35) cur = pm;
+      else if (v < 1.6) cur = arc(inOut(seg(v, 1.35, 1.58)), pm, pc, .1);
+      else if (v < 2.1) cur = pc;
+      else cur = arc(inOut(seg(v, 2.1, 2.4)), pc, [pc[0] + 240, pc[1] + 200]);
+      press = (v > .55 && v < .62) || (v > .85 && v < 1.35) || (v > 1.6 && v < 2.1) ? 1 : 0;
+      cop = seg(v, .05, .2) * (1 - seg(v, 2.2, 2.4));
+      click([698.5, 362], v, .55);
+      drawSel(el('g', {}, sel), [bar[0] - 5, bar[1] - 5, bar[2] - bar[0] + 10, bar[3] - bar[1] + 10], seg(v, .57, .85) * (1 - seg(v, 2.15, 2.4)), inv, 'Barre');
+    } else if (step === 2 || step === 3) {
+      const v = vs[step];
+      const A = step === 2 ? [460, 699.5] : [834, 497], B = step === 2 ? [460, 616.5] : [888, 473];
+      const p = step === 2 ? pU : pG;
+      const pos = [lerp(A[0], B[0], p), lerp(A[1], B[1], p)], ps = map(...pos);
+      cur = v < .6 ? arc(inOut(seg(v, .15, .6)), OFF, map(...A)) : (v < 1.55 ? ps : arc(inOut(seg(v, 1.55, 1.95)), ps, [ps[0] + 220, ps[1] + 180]));
+      press = v > .6 && v < 1.55 ? 1 : 0; cop = seg(v, .1, .25) * (1 - seg(v, 1.75, 1.95));
+      click(A, v, .6);
+      if (v > .6 && v < 1.6) {
+        const g = el('g', {}, sel), s = 11 * inv;
+        el('rect', { x: pos[0] - s / 2, y: pos[1] - s / 2, width: s, height: s, fill: RED, stroke: RED, 'stroke-width': 1.5 * inv }, g);
+      }
+    }
+    if (cur) setCursor(cur[0], cur[1], cop, press);
+    if (step >= 0 && step < 4) {
+      const v = vs[step];
+      drawLabel(STEP_LABELS[step], seg(v, .25, .6) * (1 - seg(v, ST[step] - .25, ST[step] - .05)));
+    } else if (step === 4) drawLabel('Avant / après', seg(vo, .4, .7) * (1 - seg(vo, 1.3, 1.55)));
+    else drawLabel('', 0);
   }
 
   // ---- SCENE 5 : nouveau logo, on retire le texte, puis la version Noël ----

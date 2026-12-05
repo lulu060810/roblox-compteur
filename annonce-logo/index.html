@@ -450,97 +450,62 @@ function fieldAt(X, Y, S) {
   const G = S.pG > 0 ? g + (smp(SDFD.gn, X, Y) - g) * S.pG : g;
   return Math.min(U, G);
 }
-function drawField(cx, cy, Z, S, lineOp) {
+function drawField(cx, cy, Z, S, lineOp, relief = 0) {
   const D = MIMG.data; D.fill(0);
   const { x0: CX0, y0: CY0, s: CS, w: CW, h: CH } = CV, ZS = Z * CS;
   const px0 = Math.max(0, Math.floor((960 + Z * (320 - cx) - CX0) * CS)), px1 = Math.min(CW, Math.ceil((960 + Z * (940 - cx) - CX0) * CS));
   const py0 = Math.max(0, Math.floor((540 + Z * (250 - cy) - CY0) * CS)), py1 = Math.min(CH, Math.ceil((540 + Z * (810 - cy) - CY0) * CS));
+  const BW = 4.5, EX = 5, EDX = .55, EDY = .83, LX = -.6, LY = -.8;   // bevel width, extrusion depth / direction, light
   for (let py = py0; py < py1; py++) {
     const Y = cy + (CY0 + (py + .5) / CS - 540) / Z;
     for (let px = px0; px < px1; px++) {
       const X = cx + (CX0 + (px + .5) / CS - 960) / Z;
-      const e = fieldAt(X, Y, S) * ZS;
-      if (e > 2) continue;
-      const a = clamp(.5 - e), r = lineOp * clamp(1.15 - Math.abs(e) * .95);
-      const A = r + a * (1 - r);
-      if (A <= 0) continue;
-      const i4 = (py * CW + px) * 4, wa = a * (1 - r);
-      D[i4] = 255; D[i4 + 1] = (45 * r + 255 * wa) / A; D[i4 + 2] = (63 * r + 255 * wa) / A; D[i4 + 3] = A * 255;
-    }
-  }
-  MCTX.putImageData(MIMG, 0, 0);
-}
-// 3D shots: the logo is extruded and seen from an angle (ray marching the extruded distance field)
-function drawField3D(cx, cy, Z, S, lineOp, cam) {
-  const D = MIMG.data; D.fill(0);
-  const { x0: CX0, y0: CY0, s: CS, w: CW, h: CH } = CV;
-  const a = cam.yaw, b = cam.pitch, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-  const M = [ca, 0, sa, sb * sa, cb, -sb * ca, -cb * sa, sb, cb * ca];      // object -> camera
-  const dist = cam.dist, Dp = cam.depth;
-  const ox = cx - M[6] * dist, oy = cy - M[7] * dist, oz = -M[8] * dist;   // camera position in object space
-  // screen bounds of the extruded logo
-  let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
-  for (const X of [320, 940]) for (const Y of [250, 810]) for (const z of [0, Dp]) {
-    const px = X - cx, py = Y - cy;
-    const qx = M[0] * px + M[1] * py + M[2] * z, qy = M[3] * px + M[4] * py + M[5] * z, qz = M[6] * px + M[7] * py + M[8] * z;
-    const k = Z * dist / (dist + qz), sx = (960 + qx * k - CX0) * CS, sy = (540 + qy * k - CY0) * CS;
-    mnx = Math.min(mnx, sx); mxx = Math.max(mxx, sx); mny = Math.min(mny, sy); mxy = Math.max(mxy, sy);
-  }
-  const px0 = Math.max(0, Math.floor(mnx)), px1 = Math.min(CW, Math.ceil(mxx)), py0 = Math.max(0, Math.floor(mny)), py1 = Math.min(CH, Math.ceil(mxy));
-  const LX = -.45, LY = -.75, LZ = -.48;   // towards the light (camera space)
-  for (let py = py0; py < py1; py++) {
-    const v = (CY0 + (py + .5) / CS - 540) / (Z * dist);
-    for (let px = px0; px < px1; px++) {
-      const u = (CX0 + (px + .5) / CS - 960) / (Z * dist);
-      const dx = M[0] * u + M[3] * v + M[6], dy = M[1] * u + M[4] * v + M[7], dz = M[2] * u + M[5] * v + M[8];
-      if (Math.abs(dz) < 1e-6) continue;
-      const la = -oz / dz, lb = (Dp - oz) / dz, l0 = Math.min(la, lb), l1 = Math.max(la, lb);
-      if (l1 <= 0) continue;
-      const front = la <= lb;
-      const ps = Z * CS * dist / l0;
-      const f0 = fieldAt(ox + l0 * dx, oy + l0 * dy, S), e0 = f0 * ps;
-      let fa = 0, fr = 0;
-      if (front) { fa = clamp(.5 - e0); fr = lineOp * clamp(1.15 - Math.abs(e0) * .95); }
-      const FA = fr + fa * (1 - fr);
-      let sa2 = 0, sr = 0, sg = 0, sbb = 0;
-      if (FA < .999 && Dp > 0) {
-        const dxy = Math.max(Math.hypot(dx, dy), 1e-5);
-        let l = l0, fmin = 1e9, hit = false;
-        for (let k = 0; k < 70 && l <= l1; k++) {
-          const X = ox + l * dx, Y = oy + l * dy, f = fieldAt(X, Y, S);
-          if (f < fmin) fmin = f;
-          if (f <= 0) {
-            hit = true;
-            const gx = fieldAt(X + .7, Y, S) - fieldAt(X - .7, Y, S), gy = fieldAt(X, Y + .7, S) - fieldAt(X, Y - .7, S), gl = Math.hypot(gx, gy) || 1;
-            const nx = gx / gl, ny = gy / gl;
-            const ncx = M[0] * nx + M[1] * ny, ncy = M[3] * nx + M[4] * ny, ncz = M[6] * nx + M[7] * ny;
-            const dif = Math.max(0, ncx * LX + ncy * LY + ncz * LZ);
-            const zf = clamp(((ox + 0) * 0 + oz + l * dz) / Dp);
-            const sh = (.28 + .72 * dif) * (1 - .35 * zf);
-            sr = 205 * sh; sg = 210 * sh; sbb = 228 * sh; sa2 = 1;
-            break;
-          }
-          l += Math.max(f * .85, .35) / dxy;
-        }
-        if (!hit && fmin < 1e8) { sa2 = clamp(.5 - fmin * ps); if (sa2 > 0) { sr = 120; sg = 124; sbb = 138; } }
-      }
-      const A = FA + sa2 * (1 - FA);
-      if (A <= 0) continue;
-      const wf = fa * (1 - fr), ws = sa2 * (1 - FA);
+      const f = fieldAt(X, Y, S), e = f * ZS;
       const i4 = (py * CW + px) * 4;
-      D[i4] = (255 * fr + 255 * wf + sr * ws) / A; D[i4 + 1] = (45 * fr + 255 * wf + sg * ws) / A; D[i4 + 2] = (63 * fr + 255 * wf + sbb * ws) / A; D[i4 + 3] = A * 255;
+      if (!relief) {
+        if (e > 2) continue;
+        const a = clamp(.5 - e), r = lineOp * clamp(1.15 - Math.abs(e) * .95);
+        const A = r + a * (1 - r);
+        if (A <= 0) continue;
+        const wa = a * (1 - r);
+        D[i4] = 255; D[i4 + 1] = (45 * r + 255 * wa) / A; D[i4 + 2] = (63 * r + 255 * wa) / A; D[i4 + 3] = A * 255;
+        continue;
+      }
+      // --- relief: bevelled white face + thin grey extrusion towards bottom-right
+      if (f > EX + 1) continue;
+      const a = clamp(.5 - e);
+      let fr = 255, fg = 255, fb = 255;
+      if (a > 0 && f > -BW) {
+        const gx = fieldAt(X + .5, Y, S) - fieldAt(X - .5, Y, S), gy = fieldAt(X, Y + .5, S) - fieldAt(X, Y - .5, S), gl = Math.hypot(gx, gy) || 1;
+        const lit = (gx / gl) * LX + (gy / gl) * LY;              // +1 edge facing the light, -1 facing away
+        const w = Math.pow(1 - clamp(-f / BW), 1.6);
+        const k = lit > 0 ? 1 + .0 * lit : 1 + .42 * lit;
+        const g = 255 * (1 - w * (1 - k)) - w * 10;
+        fr = g; fg = g; fb = g + w * 6 * (1 - lit);
+      } else if (a > 0) { const sh = 252 - 6 * clamp((Y - 293) / 470); fr = sh; fg = sh; fb = sh + 2; }
+      let sa = 0, sr = 0;
+      if (a < .999) {
+        let fm = 1e9, dep = 0;
+        for (let k2 = 1; k2 <= 5; k2++) { const s2 = EX * k2 / 5, fs = fieldAt(X - EDX * s2, Y - EDY * s2, S); if (fs < fm) { fm = fs; dep = k2 / 5; } }
+        sa = clamp(.5 - fm * ZS);
+        sr = 150 - 70 * dep;
+      }
+      const A = a + sa * (1 - a);
+      if (A <= 0) continue;
+      const ws = sa * (1 - a);
+      D[i4] = (fr * a + sr * ws) / A; D[i4 + 1] = (fg * a + sr * ws) / A; D[i4 + 2] = (fb * a + (sr + 8) * ws) / A; D[i4 + 3] = A * 255;
     }
   }
   MCTX.putImageData(MIMG, 0, 0);
 }
-// camera angles for the 3D shots (step-local times)
-function shot3D(step, v, vo) {
-  const P = (a, b, y0, y1, p0, p1) => { const k = inOut(seg(v, a, b)); return { yaw: lerp(y0, y1, k), pitch: lerp(p0, p1, k) }; };
-  if (step === 0 && v >= .95) return P(.95, 1.8, -.75, -.5, .38, .3);
-  if (step === 1 && v >= .8 && v < 1.5) return P(.8, 1.5, .72, .55, -.3, -.22);
-  if (step === 2 && v >= .75 && v < 1.65) return P(.75, 1.65, .5, .78, .22, .3);
-  if (step === 3 && v >= .75 && v < 1.65) return P(.75, 1.65, -.55, -.8, -.25, -.18);
-  if (step === 4 && vo < SW) { const k = inOut(seg(vo, 0, SW)); return { yaw: lerp(.95, 0, k), pitch: lerp(.4, 0, k) }; }
+// very close shots on the logo, slightly in relief (step-local times)
+function shotClose(step, v, vo, S) {
+  const P = (a, b, f0, f1, z0, z1) => { const k = inOut(seg(v, a, b)); return { foc: [lerp(f0[0], f1[0], k), lerp(f0[1], f1[1], k)], z: lerp(z0, z1, k) }; };
+  if (step === 0 && v >= .95) return P(.95, 1.8, [540, 655], [520, 645], 3.6, 4.1);
+  if (step === 1 && v >= .8 && v < 1.5) return { foc: [(S.bar[0] + S.bar[2]) / 2 + 30, 420], z: lerp(3.2, 3.5, seg(v, .8, 1.5)) };
+  if (step === 2 && v >= .75 && v < 1.65) return P(.75, 1.65, [470, 640], [480, 610], 3.4, 3.8);
+  if (step === 3 && v >= .75 && v < 1.65) return P(.75, 1.65, [845, 500], [860, 485], 3.6, 4.0);
+  if (step === 4 && vo < SW) { const k = inOut(seg(vo, 0, SW)); return { foc: [lerp(470, 715, k), lerp(400, 600, k)], z: lerp(3.0, 2.7, k) }; }
   return null;
 }
 const NEWU_NODES = thin(nodesOf(parseAll(PATHS.new.U)), 16), NEWG_NODES = thin(nodesOf(parseAll(PATHS.new.G)), 16);
@@ -773,8 +738,8 @@ function render(t) {
     Zc = lerp(Zc, OLD_S, kO); cx = lerp(cx, endC[0], kO); cy = lerp(cy, endC[1], kO);
     const vo = v4 - C1, vo2 = vo - SW;
     const lineOp = seg(v4, .1, .45) * (1 - seg(vo2, 1.25, 1.75));
-    const cam = shot3D(step, step >= 0 && step < 4 ? vs[step] : 0, vo);
-    if (cam) drawField3D(cx, cy, Zc * (step === 4 ? 1 : .92), S, lineOp, { ...cam, dist: 1300, depth: 46 * (step === 4 ? 1 - inC(seg(vo, .9, SW)) : 1) });
+    const cam = shotClose(step, step >= 0 && step < 4 ? vs[step] : 0, vo, S);
+    if (cam) drawField(cam.foc[0], cam.foc[1], cam.z, S, 0, 1);
     else drawField(cx, cy, Zc, S, lineOp);
     $('cuCam').style.display = cam ? 'none' : '';
     $('cuCam').setAttribute('transform', `translate(960 540) scale(${Zc}) translate(${-cx} ${-cy})`);

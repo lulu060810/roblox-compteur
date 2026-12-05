@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>United Games – Annonce du logo de Noël</title>
+<title>United Games – Annonce du nouveau logo</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; }
@@ -26,7 +26,7 @@
       <stop offset="1" stop-color="#020203"/>
     </radialGradient>
     <mask id="monoMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254">
-      <use href="#monoDef" fill="#fff"/>
+      <use href="#newDef" fill="#fff"/>
     </mask>
     <!-- backgrounds -->
     <radialGradient id="night" cx="50%" cy="42%" r="75%">
@@ -150,6 +150,7 @@
 
     <!-- logo pieces for the split -->
     <path id="monoDef" fill-rule="evenodd"/>
+    <path id="newDef" fill-rule="evenodd"/>
     <clipPath id="clipU" clipPathUnits="userSpaceOnUse"><polygon points="360,270 500,270 500,560 525,637 563,707 563,790 360,790"/></clipPath>
     <clipPath id="clipG" clipPathUnits="userSpaceOnUse"><polygon points="500,180 1000,180 1000,800 563,800 563,707 525,637 500,560"/></clipPath>
 
@@ -165,9 +166,17 @@
     <mask id="baseMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254" style="mask-type:alpha">
       <image href="assets/noel-base.png" width="1254" height="1254"/>
     </mask>
-    <clipPath id="monoClip"><use href="#monoDef" clip-rule="evenodd"/></clipPath>
+    <clipPath id="monoClip"><use href="#newDef" clip-rule="evenodd"/></clipPath>
+    <linearGradient id="wipeGradInv" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="wipeInv" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
+      <rect id="wipeInvEdge" x="-2000" y="0" width="5000" height="100" fill="url(#wipeGradInv)"/>
+      <rect id="wipeInvSolid" x="-2000" y="100" width="5000" height="5000" fill="#fff"/>
+    </mask>
     <mask id="hatchReveal" maskUnits="userSpaceOnUse" x="300" y="200" width="700" height="700">
-      <rect id="hatchRect" x="370" y="280" width="0" height="500" fill="#fff"/>
+      <rect id="hatchRect" x="340" y="270" width="0" height="520" fill="#fff"/>
     </mask>
   </defs>
 
@@ -200,7 +209,7 @@
     <rect width="1920" height="1080" fill="url(#paperGrid)"/>
     <g id="sketchCam">
       <g id="guides" fill="none" stroke="#6b7480" stroke-width="1.1" stroke-opacity=".6" filter="url(#pencilF)"></g>
-      <g mask="url(#hatchReveal)"><rect x="370" y="280" width="520" height="500" fill="url(#hatch)" clip-path="url(#monoClip)" filter="url(#pencilF)"/></g>
+      <g mask="url(#hatchReveal)"><rect x="340" y="270" width="570" height="520" fill="url(#hatch)" clip-path="url(#monoClip)" filter="url(#pencilF)"/></g>
       <g id="ghost" fill="none" stroke="#2c2d31" stroke-width="1.6" stroke-opacity=".32" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.6 -1.3)" filter="url(#pencilF)"></g>
       <g id="strokes" fill="none" stroke="#26272b" stroke-width="2.3" stroke-opacity=".88" stroke-linecap="round" stroke-linejoin="round" filter="url(#pencilF)"></g>
     </g>
@@ -227,11 +236,13 @@
   <!-- ============ SCENE 4 : gros plans sur le vrai logo ============ -->
   <g id="s4">
     <rect width="1920" height="1080" fill="url(#darkbg)"/>
+    <foreignObject x="0" y="0" width="1920" height="1080"><canvas xmlns="http://www.w3.org/1999/xhtml" id="morphCv" width="1920" height="1080" style="display:block"></canvas></foreignObject>
     <g id="cuCam">
-      <path id="cuPath" fill="#fff" fill-rule="evenodd"/>
-      <g id="cuGuide"></g>
+      <path id="cuGhost" fill="none" stroke="#ff2d3f" stroke-linejoin="round" opacity="0"/>
       <g id="cuHandles"></g>
+      <g id="cuPulse"></g>
     </g>
+    <g id="cuLabel"></g>
   </g>
 
   <!-- ============ SCENE 5 : nouveau logo, puis version Noël ============ -->
@@ -241,14 +252,14 @@
     <g id="snowBack"></g>
     <g id="nlCam">
       <g id="nlLogo">
-        <use id="nlMono" href="#monoDef" fill="#fff"/>
+        <g mask="url(#wipeInv)"><use id="nlMono" href="#newDef" fill="#fff"/></g>
         <g mask="url(#monoMask)"><rect id="monoShine" x="-400" y="0" width="160" height="1400" fill="url(#shineGrad)" transform="rotate(20)"/></g>
         <g id="nlText"></g>
-        <g id="xmas" transform="translate(316.85 150.56) scale(0.5618)">
+        <g id="xmas" transform="translate(215.7 78.35) scale(0.6848)">
           <g id="baseWrap" mask="url(#wipeMask)"><image href="assets/noel-base.png" width="1254" height="1254"/></g>
           <g mask="url(#baseMask)"><rect id="frost" x="0" y="0" width="1254" height="70" fill="url(#frostLine)" opacity="0"/></g>
-          <g id="garWrap" clip-path="url(#garClip)"><image href="assets/noel-guirlande.png" width="1254" height="1254"/></g>
-          <g id="bowWrap"><image href="assets/noel-noeud.png" width="1254" height="1254"/></g>
+          <g id="leftWrap"><image href="assets/noel-cadeau.png" width="1254" height="1254"/></g>
+          <g id="rightWrap"><image href="assets/noel-houx.png" width="1254" height="1254"/></g>
           <g id="hatWrap"><image href="assets/noel-bonnet.png" width="1254" height="1254"/></g>
           <image id="imgFinal" href="assets/noel-final.png" width="1254" height="1254" opacity="0"/>
           <g id="puff" filter="url(#soft2)"></g>
@@ -280,8 +291,9 @@
 </div>
 <button id="replay">↻ Rejouer</button>
 
+<script src="sdf.js"></script>
 <script>
-const PATHS = {"mono": {"d": "M656.0,757.5C624.9,752.2 596.7,738.0 571.8,715.0L563.1,707.0L541.2,707.0C508.8,707.0 490.5,703.3 468.7,692.4C424.9,670.5 396.2,632.2 386.3,582.5C384.6,574.1 384.5,564.0 384.5,433.5L384.5,293.5L423.5,293.5L462.5,293.5L462.7,430.0L462.9,566.5L465.4,576.2C471.3,599.4 487.5,621.3 505.6,630.7C513.3,634.7 524.7,638.7 525.6,637.7C525.9,637.4 525.4,634.6 524.6,631.4C519.4,610.8 519.6,580.7 525.1,558.5C537.4,508.7 570.7,467.5 616.0,446.2C628.9,440.1 642.1,435.6 654.0,433.3L663.0,431.6L663.0,362.8L663.0,294.0L665.2,293.8C666.5,293.7 682.5,293.6 700.7,293.6L734.0,293.5L734.0,362.2L734.0,431.0L804.0,431.0C842.5,431.0 874.0,431.3 874.0,431.6C874.0,432.0 872.6,434.6 870.8,437.4C867.9,442.1 848.4,474.2 838.6,490.2L834.5,497.0L766.9,497.0C727.2,497.0 695.0,497.4 689.1,498.0C645.3,502.5 609.0,532.6 597.9,573.5C594.4,586.0 594.7,609.2 598.3,621.5C607.5,652.1 630.1,676.8 658.1,686.6L666.5,689.5L728.2,689.8L790.0,690.1L790.0,659.0L790.0,628.0L731.3,627.8C675.2,627.5 672.5,627.4 672.2,625.7C671.9,624.1 690.0,592.6 702.6,572.8C709.9,561.5 701.1,562.5 788.9,562.8L865.5,563.1L865.8,661.0L866.0,759.0L764.8,758.9C687.3,758.8 661.7,758.5 656.0,757.5Z"}, "letters": {"united": ["M297.0,911.9C284.7,910.6 272.7,902.1 267.7,891.2C265.6,886.8 265.5,884.8 265.2,857.2L264.9,828.0L274.4,828.0L284.0,828.0L284.0,854.5C284.0,884.0 284.2,885.4 290.3,890.7C299.7,898.9 316.1,896.5 322.0,886.0C324.5,881.6 324.5,881.2 324.8,854.7L325.1,827.9L334.3,828.2L343.5,828.5L343.8,852.9C343.9,866.5 343.6,879.8 343.0,882.9C339.2,903.3 321.4,914.5 297.0,911.9Z", "M420.0,870.0L420.0,828.0L428.2,828.0L436.5,828.1L457.4,853.1C469.0,866.8 479.0,878.6 479.7,879.2C480.8,880.0 481.0,875.5 481.0,854.1L481.0,828.0L490.5,828.0L500.0,828.0L500.0,870.0L500.0,912.0L491.8,911.9C483.7,911.9 483.4,911.8 481.0,908.7C476.0,902.3 441.2,861.4 439.6,860.1C438.1,858.9 438.0,860.8 438.0,885.4L438.0,912.0L429.0,912.0L420.0,912.0L420.0,870.0Z", "M576.0,870.0L576.0,828.0L585.5,828.0L595.0,828.0L595.0,870.0L595.0,912.0L585.5,912.0L576.0,912.0L576.0,870.0Z", "M689.4,913.1C689.2,912.9 689.0,897.4 689.0,878.8L689.0,845.0L677.6,845.0C662.3,845.0 663.0,845.4 663.0,835.9L663.0,828.0L698.4,828.0C720.4,828.0 734.1,828.4 734.5,829.0C734.8,829.5 734.8,833.3 734.4,837.5L733.7,845.0L720.9,845.0L708.0,845.0L708.0,878.9L708.0,912.9L698.9,913.2C693.9,913.4 689.6,913.3 689.4,913.1Z", "M796.0,870.0L796.0,828.0L827.0,828.0L858.0,828.0L858.0,836.0L858.0,844.0L836.0,844.0L814.0,844.0L814.0,853.0L814.0,862.0L831.9,862.0L849.7,862.0L850.4,866.6C850.7,869.2 851.0,872.6 851.0,874.1L851.0,877.0L832.5,877.0L814.0,877.0L814.0,886.5L814.0,896.0L836.0,896.0L858.0,896.0L858.0,904.0L858.0,912.0L827.0,912.0L796.0,912.0L796.0,870.0Z", "M920.0,870.0L920.0,828.0L939.3,828.0C960.4,828.0 966.5,829.0 975.2,833.7C981.9,837.3 988.5,844.7 992.3,852.8C995.3,859.1 995.5,860.2 995.5,870.5C995.5,881.0 995.3,881.8 992.1,888.2C988.4,895.6 980.9,903.5 974.4,906.8C965.7,911.2 960.6,912.0 939.8,912.0L920.0,912.0L920.0,870.0ZM964.1,892.8C976.6,887.1 981.7,871.6 975.6,858.4C971.0,848.6 963.9,845.0 949.0,845.0L938.0,845.0L938.0,869.8C938.0,883.5 938.3,895.0 938.6,895.3C939.0,895.7 943.6,895.8 948.9,895.7C956.7,895.5 959.5,894.9 964.1,892.8Z"], "games": ["M424.1,1000.5C419.1,998.9 413.8,994.2 411.5,989.4C409.5,985.2 409.6,975.7 411.6,971.4C416.9,960.2 433.1,955.8 443.6,962.7C446.5,964.6 446.6,966.1 444.0,968.5C442.1,970.2 441.7,970.3 439.2,968.8C431.3,964.2 422.3,966.8 418.8,974.8C416.1,980.8 417.0,985.3 422.0,990.2C425.5,993.7 426.2,994.0 431.3,994.0C436.1,994.0 437.4,993.6 440.3,991.0C442.2,989.3 444.0,987.1 444.3,986.0C444.8,984.2 444.3,984.0 438.4,984.0L432.0,984.0L432.0,980.5L432.0,977.0L442.6,977.0L453.2,977.0L452.8,982.5C451.7,996.0 437.5,1004.9 424.1,1000.5Z", "M514.1,999.8C514.1,999.1 517.8,990.0 522.4,979.5L530.7,960.5L534.7,960.2L538.7,959.9L546.0,977.2C550.0,986.7 553.9,996.0 554.7,997.8L556.0,1001.0L552.0,1001.0C548.4,1001.0 547.9,1000.7 546.0,996.9L543.9,992.8L534.7,993.2L525.5,993.5L523.5,997.2C521.7,1000.6 521.1,1001.0 517.8,1001.0C515.4,1001.0 514.0,1000.5 514.1,999.8ZM541.0,985.3C541.0,983.7 535.6,971.0 535.0,971.0C534.5,971.0 533.5,972.7 532.7,974.8C531.8,976.8 530.4,980.2 529.6,982.2L528.0,986.0L534.5,986.0C538.1,986.0 541.0,985.7 541.0,985.3Z", "M615.0,980.5L615.0,960.0L618.9,960.0L622.9,960.0L629.7,972.0C637.5,985.9 635.9,986.1 645.1,970.2C650.8,960.4 651.2,960.0 654.5,960.0L658.0,960.0L658.0,980.5L658.0,1001.0L654.5,1001.0L651.0,1001.0L650.9,992.8C650.9,988.2 650.6,982.8 650.2,980.6L649.5,976.8L644.7,984.9C639.2,994.1 639.3,994.0 636.0,993.3C634.1,993.0 632.3,990.8 628.5,984.2L623.5,975.5L623.2,988.2L622.9,1001.0L619.0,1001.0L615.0,1001.0L615.0,980.5Z", "M722.0,980.5L722.0,960.0L737.0,960.0L752.0,960.0L752.0,963.5L752.0,967.0L740.9,967.0L729.9,967.0L730.2,971.8L730.5,976.5L739.2,976.8L748.0,977.1L748.0,980.5L748.0,984.0L739.0,984.0L730.0,984.0L730.0,989.0L730.0,994.0L741.0,994.0L752.0,994.0L752.0,997.5L752.0,1001.0L737.0,1001.0L722.0,1001.0L722.0,980.5Z", "M825.5,1001.3C820.6,1000.0 817.1,997.6 815.4,994.5C813.3,990.5 813.5,990.1 818.3,989.3C821.2,988.9 821.9,989.1 822.4,990.8C823.7,994.8 834.6,996.2 838.6,992.9C840.6,991.3 840.4,987.3 838.2,986.2C837.3,985.7 833.0,984.5 828.8,983.6C818.6,981.3 815.0,978.2 815.0,971.5C815.0,964.3 821.7,959.0 831.0,959.0C838.4,959.0 847.0,964.3 847.0,968.9C847.0,971.9 841.5,971.8 838.2,968.8C833.0,963.8 819.9,967.3 822.9,972.8C823.9,974.8 829.4,977.0 833.1,977.0C836.6,977.0 844.1,980.4 846.0,982.7C849.8,987.6 848.1,995.5 842.5,999.0C839.2,1001.0 829.3,1002.4 825.5,1001.3Z"]}};
+const PATHS = {"mono": {"d": "M656.0,757.5C624.9,752.2 596.7,738.0 571.8,715.0L563.1,707.0L541.2,707.0C508.8,707.0 490.5,703.3 468.7,692.4C424.9,670.5 396.2,632.2 386.3,582.5C384.6,574.1 384.5,564.0 384.5,433.5L384.5,293.5L423.5,293.5L462.5,293.5L462.7,430.0L462.9,566.5L465.4,576.2C471.3,599.4 487.5,621.3 505.6,630.7C513.3,634.7 524.7,638.7 525.6,637.7C525.9,637.4 525.4,634.6 524.6,631.4C519.4,610.8 519.6,580.7 525.1,558.5C537.4,508.7 570.7,467.5 616.0,446.2C628.9,440.1 642.1,435.6 654.0,433.3L663.0,431.6L663.0,362.8L663.0,294.0L665.2,293.8C666.5,293.7 682.5,293.6 700.7,293.6L734.0,293.5L734.0,362.2L734.0,431.0L804.0,431.0C842.5,431.0 874.0,431.3 874.0,431.6C874.0,432.0 872.6,434.6 870.8,437.4C867.9,442.1 848.4,474.2 838.6,490.2L834.5,497.0L766.9,497.0C727.2,497.0 695.0,497.4 689.1,498.0C645.3,502.5 609.0,532.6 597.9,573.5C594.4,586.0 594.7,609.2 598.3,621.5C607.5,652.1 630.1,676.8 658.1,686.6L666.5,689.5L728.2,689.8L790.0,690.1L790.0,659.0L790.0,628.0L731.3,627.8C675.2,627.5 672.5,627.4 672.2,625.7C671.9,624.1 690.0,592.6 702.6,572.8C709.9,561.5 701.1,562.5 788.9,562.8L865.5,563.1L865.8,661.0L866.0,759.0L764.8,758.9C687.3,758.8 661.7,758.5 656.0,757.5Z"}, "letters": {"united": ["M297.0,911.9C284.7,910.6 272.7,902.1 267.7,891.2C265.6,886.8 265.5,884.8 265.2,857.2L264.9,828.0L274.4,828.0L284.0,828.0L284.0,854.5C284.0,884.0 284.2,885.4 290.3,890.7C299.7,898.9 316.1,896.5 322.0,886.0C324.5,881.6 324.5,881.2 324.8,854.7L325.1,827.9L334.3,828.2L343.5,828.5L343.8,852.9C343.9,866.5 343.6,879.8 343.0,882.9C339.2,903.3 321.4,914.5 297.0,911.9Z", "M420.0,870.0L420.0,828.0L428.2,828.0L436.5,828.1L457.4,853.1C469.0,866.8 479.0,878.6 479.7,879.2C480.8,880.0 481.0,875.5 481.0,854.1L481.0,828.0L490.5,828.0L500.0,828.0L500.0,870.0L500.0,912.0L491.8,911.9C483.7,911.9 483.4,911.8 481.0,908.7C476.0,902.3 441.2,861.4 439.6,860.1C438.1,858.9 438.0,860.8 438.0,885.4L438.0,912.0L429.0,912.0L420.0,912.0L420.0,870.0Z", "M576.0,870.0L576.0,828.0L585.5,828.0L595.0,828.0L595.0,870.0L595.0,912.0L585.5,912.0L576.0,912.0L576.0,870.0Z", "M689.4,913.1C689.2,912.9 689.0,897.4 689.0,878.8L689.0,845.0L677.6,845.0C662.3,845.0 663.0,845.4 663.0,835.9L663.0,828.0L698.4,828.0C720.4,828.0 734.1,828.4 734.5,829.0C734.8,829.5 734.8,833.3 734.4,837.5L733.7,845.0L720.9,845.0L708.0,845.0L708.0,878.9L708.0,912.9L698.9,913.2C693.9,913.4 689.6,913.3 689.4,913.1Z", "M796.0,870.0L796.0,828.0L827.0,828.0L858.0,828.0L858.0,836.0L858.0,844.0L836.0,844.0L814.0,844.0L814.0,853.0L814.0,862.0L831.9,862.0L849.7,862.0L850.4,866.6C850.7,869.2 851.0,872.6 851.0,874.1L851.0,877.0L832.5,877.0L814.0,877.0L814.0,886.5L814.0,896.0L836.0,896.0L858.0,896.0L858.0,904.0L858.0,912.0L827.0,912.0L796.0,912.0L796.0,870.0Z", "M920.0,870.0L920.0,828.0L939.3,828.0C960.4,828.0 966.5,829.0 975.2,833.7C981.9,837.3 988.5,844.7 992.3,852.8C995.3,859.1 995.5,860.2 995.5,870.5C995.5,881.0 995.3,881.8 992.1,888.2C988.4,895.6 980.9,903.5 974.4,906.8C965.7,911.2 960.6,912.0 939.8,912.0L920.0,912.0L920.0,870.0ZM964.1,892.8C976.6,887.1 981.7,871.6 975.6,858.4C971.0,848.6 963.9,845.0 949.0,845.0L938.0,845.0L938.0,869.8C938.0,883.5 938.3,895.0 938.6,895.3C939.0,895.7 943.6,895.8 948.9,895.7C956.7,895.5 959.5,894.9 964.1,892.8Z"], "games": ["M424.1,1000.5C419.1,998.9 413.8,994.2 411.5,989.4C409.5,985.2 409.6,975.7 411.6,971.4C416.9,960.2 433.1,955.8 443.6,962.7C446.5,964.6 446.6,966.1 444.0,968.5C442.1,970.2 441.7,970.3 439.2,968.8C431.3,964.2 422.3,966.8 418.8,974.8C416.1,980.8 417.0,985.3 422.0,990.2C425.5,993.7 426.2,994.0 431.3,994.0C436.1,994.0 437.4,993.6 440.3,991.0C442.2,989.3 444.0,987.1 444.3,986.0C444.8,984.2 444.3,984.0 438.4,984.0L432.0,984.0L432.0,980.5L432.0,977.0L442.6,977.0L453.2,977.0L452.8,982.5C451.7,996.0 437.5,1004.9 424.1,1000.5Z", "M514.1,999.8C514.1,999.1 517.8,990.0 522.4,979.5L530.7,960.5L534.7,960.2L538.7,959.9L546.0,977.2C550.0,986.7 553.9,996.0 554.7,997.8L556.0,1001.0L552.0,1001.0C548.4,1001.0 547.9,1000.7 546.0,996.9L543.9,992.8L534.7,993.2L525.5,993.5L523.5,997.2C521.7,1000.6 521.1,1001.0 517.8,1001.0C515.4,1001.0 514.0,1000.5 514.1,999.8ZM541.0,985.3C541.0,983.7 535.6,971.0 535.0,971.0C534.5,971.0 533.5,972.7 532.7,974.8C531.8,976.8 530.4,980.2 529.6,982.2L528.0,986.0L534.5,986.0C538.1,986.0 541.0,985.7 541.0,985.3Z", "M615.0,980.5L615.0,960.0L618.9,960.0L622.9,960.0L629.7,972.0C637.5,985.9 635.9,986.1 645.1,970.2C650.8,960.4 651.2,960.0 654.5,960.0L658.0,960.0L658.0,980.5L658.0,1001.0L654.5,1001.0L651.0,1001.0L650.9,992.8C650.9,988.2 650.6,982.8 650.2,980.6L649.5,976.8L644.7,984.9C639.2,994.1 639.3,994.0 636.0,993.3C634.1,993.0 632.3,990.8 628.5,984.2L623.5,975.5L623.2,988.2L622.9,1001.0L619.0,1001.0L615.0,1001.0L615.0,980.5Z", "M722.0,980.5L722.0,960.0L737.0,960.0L752.0,960.0L752.0,963.5L752.0,967.0L740.9,967.0L729.9,967.0L730.2,971.8L730.5,976.5L739.2,976.8L748.0,977.1L748.0,980.5L748.0,984.0L739.0,984.0L730.0,984.0L730.0,989.0L730.0,994.0L741.0,994.0L752.0,994.0L752.0,997.5L752.0,1001.0L737.0,1001.0L722.0,1001.0L722.0,980.5Z", "M825.5,1001.3C820.6,1000.0 817.1,997.6 815.4,994.5C813.3,990.5 813.5,990.1 818.3,989.3C821.2,988.9 821.9,989.1 822.4,990.8C823.7,994.8 834.6,996.2 838.6,992.9C840.6,991.3 840.4,987.3 838.2,986.2C837.3,985.7 833.0,984.5 828.8,983.6C818.6,981.3 815.0,978.2 815.0,971.5C815.0,964.3 821.7,959.0 831.0,959.0C838.4,959.0 847.0,964.3 847.0,968.9C847.0,971.9 841.5,971.8 838.2,968.8C833.0,963.8 819.9,967.3 822.9,972.8C823.9,974.8 829.4,977.0 833.1,977.0C836.6,977.0 844.1,980.4 846.0,982.7C849.8,987.6 848.1,995.5 842.5,999.0C839.2,1001.0 829.3,1002.4 825.5,1001.3Z"]}, "new": {"d": "M452.4,616.7C429.9,614.5 412.8,608.3 397.2,596.7C378.3,582.5 364.4,559.1 360.1,534.0C358.1,522.5 358.2,532.6 358.1,408.3C358.0,327.7 358.1,295.7 358.3,294.8C359.0,292.5 354.3,292.7 412.5,292.8L464.9,292.9L465.5,293.8L466.2,294.7L466.4,383.9C466.6,478.7 466.5,473.6 467.9,479.1C469.3,484.5 469.7,485.9 470.2,487.4C473.2,495.2 480.3,504.5 487.1,509.5C491.0,512.4 499.3,516.1 505.1,517.6C515.5,520.2 529.0,519.3 539.3,515.2C558.6,507.5 572.2,493.2 580.7,471.8C585.3,460.3 587.3,451.4 588.7,436.8C589.1,432.8 589.2,422.1 589.2,364.0C589.2,301.3 589.3,295.7 589.7,294.7C590.8,292.6 586.3,292.7 644.5,292.7L697.4,292.7L698.3,293.7L699.2,294.6L699.2,351.8C699.2,402.2 699.1,409.0 698.7,409.4C698.1,409.9 698.4,409.8 691.9,411.4C678.1,414.8 665.7,420.1 651.5,428.8C641.0,435.3 627.3,447.2 620.3,456.0C619.5,457.1 617.9,458.9 616.9,460.2C607.9,471.1 596.8,492.4 593.0,506.1C592.5,507.9 591.8,510.5 591.3,512.0C587.5,525.5 585.9,538.3 585.5,560.1C585.1,576.8 584.6,580.0 581.2,587.1C576.4,596.9 569.5,603.7 558.8,609.1C552.0,612.5 539.6,615.5 527.3,616.7C520.6,617.3 459.3,617.3 452.4,616.7ZM628.1,759.1C627.8,759.0 625.7,758.8 623.6,758.6C588.1,755.3 557.9,738.3 537.2,710.1C525.2,693.7 516.0,667.1 515.3,646.9C515.0,640.1 514.8,640.5 520.0,640.5C536.3,640.5 551.4,638.4 561.5,634.7C577.9,628.8 589.2,620.4 597.5,607.9C602.4,600.6 605.5,593.7 607.1,586.3C609.1,577.7 609.1,577.4 609.4,561.4C609.7,541.9 610.6,532.5 613.1,521.6C614.2,517.0 617.9,505.8 620.1,500.8C620.4,500.1 620.9,498.9 621.2,498.1C622.7,494.8 628.2,484.5 630.1,481.6C638.1,469.5 649.3,457.7 659.6,450.5C678.3,437.5 698.6,429.9 721.0,427.4C730.3,426.3 734.7,426.3 809.6,426.3L885.4,426.2L886.4,427.2C886.9,427.7 887.4,428.6 887.5,429.3C887.6,430.0 887.7,449.8 887.6,473.3C887.4,520.9 887.6,517.4 885.3,518.7C884.2,519.4 883.6,519.4 795.1,519.4C702.2,519.5 702.3,519.5 693.8,520.8C678.6,523.3 664.2,531.2 655.6,541.8C651.1,547.4 646.9,555.7 645.3,562.2C643.6,569.1 643.6,569.4 643.6,597.8L643.6,624.3L644.6,628.8C646.5,637.2 647.9,640.5 652.1,646.8C654.3,650.2 659.4,655.7 662.8,658.4C668.8,663.2 679.4,667.9 688.0,669.6C696.5,671.2 695.3,671.2 744.0,671.2L789.3,671.2L790.2,670.2L791.1,669.1L791.1,650.2C791.1,638.8 791.0,631.0 790.8,630.7C790.4,630.0 782.8,629.9 753.6,630.0C725.5,630.2 723.2,630.1 720.1,628.5C717.6,627.3 716.2,625.6 715.0,622.7L714.1,620.5L714.1,596.1L714.1,571.6L715.0,569.6C716.5,566.1 719.0,563.8 722.6,562.4C725.2,561.4 889.0,561.3 890.1,562.2C891.7,563.7 891.6,561.2 891.6,610.8C891.6,661.1 891.6,661.5 889.7,672.4C887.5,685.2 880.2,702.4 871.8,714.2C865.0,723.7 857.0,731.7 847.2,738.7C840.8,743.3 839.6,744.0 832.9,747.3C827.9,749.8 826.5,750.4 821.3,752.4C815.0,754.9 804.4,757.4 795.9,758.5C792.3,759.0 784.3,759.0 710.3,759.1C665.5,759.1 628.5,759.1 628.1,759.1Z", "U": "M452.4,616.7C429.9,614.5 412.8,608.3 397.2,596.7C378.3,582.5 364.4,559.1 360.1,534.0C358.1,522.5 358.2,532.6 358.1,408.3C358.0,327.7 358.1,295.7 358.3,294.8C359.0,292.5 354.3,292.7 412.5,292.8L464.9,292.9L465.5,293.8L466.2,294.7L466.4,383.9C466.6,478.7 466.5,473.6 467.9,479.1C469.3,484.5 469.7,485.9 470.2,487.4C473.2,495.2 480.3,504.5 487.1,509.5C491.0,512.4 499.3,516.1 505.1,517.6C515.5,520.2 529.0,519.3 539.3,515.2C558.6,507.5 572.2,493.2 580.7,471.8C585.3,460.3 587.3,451.4 588.7,436.8C589.1,432.8 589.2,422.1 589.2,364.0C589.2,301.3 589.3,295.7 589.7,294.7C590.8,292.6 586.3,292.7 644.5,292.7L697.4,292.7L698.3,293.7L699.2,294.6L699.2,351.8C699.2,402.2 699.1,409.0 698.7,409.4C698.1,409.9 698.4,409.8 691.9,411.4C678.1,414.8 665.7,420.1 651.5,428.8C641.0,435.3 627.3,447.2 620.3,456.0C619.5,457.1 617.9,458.9 616.9,460.2C607.9,471.1 596.8,492.4 593.0,506.1C592.5,507.9 591.8,510.5 591.3,512.0C587.5,525.5 585.9,538.3 585.5,560.1C585.1,576.8 584.6,580.0 581.2,587.1C576.4,596.9 569.5,603.7 558.8,609.1C552.0,612.5 539.6,615.5 527.3,616.7C520.6,617.3 459.3,617.3 452.4,616.7Z", "G": "M628.1,759.1C627.8,759.0 625.7,758.8 623.6,758.6C588.1,755.3 557.9,738.3 537.2,710.1C525.2,693.7 516.0,667.1 515.3,646.9C515.0,640.1 514.8,640.5 520.0,640.5C536.3,640.5 551.4,638.4 561.5,634.7C577.9,628.8 589.2,620.4 597.5,607.9C602.4,600.6 605.5,593.7 607.1,586.3C609.1,577.7 609.1,577.4 609.4,561.4C609.7,541.9 610.6,532.5 613.1,521.6C614.2,517.0 617.9,505.8 620.1,500.8C620.4,500.1 620.9,498.9 621.2,498.1C622.7,494.8 628.2,484.5 630.1,481.6C638.1,469.5 649.3,457.7 659.6,450.5C678.3,437.5 698.6,429.9 721.0,427.4C730.3,426.3 734.7,426.3 809.6,426.3L885.4,426.2L886.4,427.2C886.9,427.7 887.4,428.6 887.5,429.3C887.6,430.0 887.7,449.8 887.6,473.3C887.4,520.9 887.6,517.4 885.3,518.7C884.2,519.4 883.6,519.4 795.1,519.4C702.2,519.5 702.3,519.5 693.8,520.8C678.6,523.3 664.2,531.2 655.6,541.8C651.1,547.4 646.9,555.7 645.3,562.2C643.6,569.1 643.6,569.4 643.6,597.8L643.6,624.3L644.6,628.8C646.5,637.2 647.9,640.5 652.1,646.8C654.3,650.2 659.4,655.7 662.8,658.4C668.8,663.2 679.4,667.9 688.0,669.6C696.5,671.2 695.3,671.2 744.0,671.2L789.3,671.2L790.2,670.2L791.1,669.1L791.1,650.2C791.1,638.8 791.0,631.0 790.8,630.7C790.4,630.0 782.8,629.9 753.6,630.0C725.5,630.2 723.2,630.1 720.1,628.5C717.6,627.3 716.2,625.6 715.0,622.7L714.1,620.5L714.1,596.1L714.1,571.6L715.0,569.6C716.5,566.1 719.0,563.8 722.6,562.4C725.2,561.4 889.0,561.3 890.1,562.2C891.7,563.7 891.6,561.2 891.6,610.8C891.6,661.1 891.6,661.5 889.7,672.4C887.5,685.2 880.2,702.4 871.8,714.2C865.0,723.7 857.0,731.7 847.2,738.7C840.8,743.3 839.6,744.0 832.9,747.3C827.9,749.8 826.5,750.4 821.3,752.4C815.0,754.9 804.4,757.4 795.9,758.5C792.3,759.0 784.3,759.0 710.3,759.1C665.5,759.1 628.5,759.1 628.1,759.1Z"}};
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -307,12 +319,15 @@ function arc(p, a, b, bend = .18) {
 // ---------- timeline ----------
 // 1 ancien logo 0–3.4 | 2 la lumière 3.4–6.2 | 3 croquis 6.2–10.5 | 4 gros plans 10.5–16.5
 // 5 nouveau logo + texte retiré 16.5–26.3 | « Mais pendant les fêtes… » | version Noël → fin
-const T2 = 3.4, T3 = 6.2, T4 = 10.5, CU = 2.0, T5 = T4 + 3 * CU;
+const T2 = 3.4, T3 = 6.2;
+const OPEN = 1.0, MORPH = 1.2, CU = 1.9, OV = 1.9;  // scene 4: old logo, morph, 3 close-ups, full view
 const XM = 11.8;                       // start of the Christmas part (relative to T5)
-const DURATION = T5 + XM + 7.4;
+let T4, T5, DURATION;                  // set once the sketch length is known
 
 // ---------- static setup ----------
 $('monoDef').setAttribute('d', PATHS.mono.d);
+$('newDef').setAttribute('d', PATHS.new.d);
+$('cuGhost').setAttribute('d', PATHS.mono.d);
 $('oldMonoPath').setAttribute('d', PATHS.mono.d);
 const oldLetters = [], newLetters = [];
 for (const word of ['united', 'games']) for (const d of PATHS.letters[word]) {
@@ -323,7 +338,7 @@ const letterBoxes = newLetters.map(g => g.getBBox());
 const OLD_S = .78, OLD_X = 960 - 627 * OLD_S, OLD_Y = 540 - 627 * OLD_S;
 const MONO_C = [(384 + 873) / 2, (293 + 758) / 2];
 const OLD_MC = [960 + OLD_S * (MONO_C[0] - 627), 540 + OLD_S * (MONO_C[1] - 627)];   // mono centre on screen in the old layout
-const XS_IN = .5618;   // christmas image -> flat coords scale (inside nlLogo)
+const XS_IN = .6848;   // christmas image -> flat coords scale (inside nlLogo)
 
 // scene 2: two pieces + sparks
 const PIECES = [{ clip: 'clipU', c: [440, 560], dir: -1 }, { clip: 'clipG', c: [700, 525], dir: 1 }];
@@ -350,19 +365,21 @@ function addStroke(d, dur, opts = {}) {
   for (const e of [p, g]) if (e) { e.setAttribute('stroke-dasharray', `${len} ${len + 10}`); e.setAttribute('stroke-dashoffset', len); }
   strokeList.push({ p, g, len, dur, hatch: false });
 }
-addStroke('M300,293 L960,293', .14, { guide: 1 });
-addStroke('M960,758 L300,758', .14, { guide: 1 });
-addStroke('M384,215 L384,835', .12, { guide: 1 });
-addStroke('M873,835 L873,215', .12, { guide: 1 });
-addStroke('M827,602 A155,155 0 1 1 826.9,601', .3, { guide: 1 });
-addStroke('M600,598 A108,108 0 1 1 599.9,597', .26, { guide: 1 });
-addStroke('M335,293 L335,758 M328,293 L342,293 M328,758 L342,758', .18, { guide: 1 });
-addStroke('M300,432 L960,432', .12, { guide: 1 });
-addStroke(PATHS.mono.d, 1.6, {});
+addStroke('M300,292 L960,292', .14, { guide: 1 });
+addStroke('M960,759 L300,759', .14, { guide: 1 });
+addStroke('M358,215 L358,835', .12, { guide: 1 });
+addStroke('M891,835 L891,215', .12, { guide: 1 });
+addStroke('M300,426 L960,426', .12, { guide: 1 });
+addStroke('M335,292 L335,759 M328,292 L342,292 M328,759 L342,759', .18, { guide: 1 });
+addStroke(PATHS.new.U, 1.05, {});
+addStroke(PATHS.new.G, 1.25, {});
 strokeList.push({ hatch: true, dur: .65 });
 let tt = .3; const GAP = .08;
 for (const s of strokeList) { s.t0 = tt; s.t1 = tt + s.dur; tt = s.t1 + GAP; }
 const SKETCH_END = tt;
+T4 = T3 + SKETCH_END + .5;
+T5 = T4 + OPEN + MORPH + 3 * CU + OV;
+DURATION = T5 + XM + 7.4;
 
 // scene 4: editable copy of the real monogram path
 function parsePath(d) {
@@ -378,20 +395,73 @@ function parsePath(d) {
 }
 const MONO = parsePath(PATHS.mono.d);
 const buildD = s => 'M' + s.start.join(',') + s.segs.map(g => g.t === 'L' ? `L${g.p.join(',')}` : `C${g.c1.join(',')} ${g.c2.join(',')} ${g.p.join(',')}`).join('') + 'Z';
-function nearestNode(x, y) { let best = 0, bd = 1e9; MONO.segs.forEach((g, k) => { const d = Math.hypot(g.p[0] - x, g.p[1] - y); if (d < bd) { bd = d; best = k; } }); return best; }
-function moved(k, off) {
-  const s = JSON.parse(JSON.stringify(MONO)), n = s.segs.length, add = (p) => { p[0] += off[0]; p[1] += off[1]; };
-  add(s.segs[k].p); if (s.segs[k].t === 'C') add(s.segs[k].c2);
-  const nx = s.segs[(k + 1) % n]; if (nx.t === 'C') add(nx.c1);
-  if (k === n - 1) add(s.start);
-  return s;
+function parseAll(d) { return d.split(/(?=M)/).filter(s => s.length > 2).map(parsePath); }
+function nodesOf(subs) {
+  return subs.flatMap(s => s.segs.map((g, k) => {
+    const nx = s.segs[(k + 1) % s.segs.length], h = [];
+    if (g.t === 'C') h.push(g.c2);
+    if (nx.t === 'C') h.push(nx.c1);
+    return { a: g.p, h };
+  }));
 }
-const CUS = [
-  { target: [463, 294], D: [10, 28], zoom: [2.5, 2.8], label: 'Aligné', dy: 90 },
-  { target: [790, 690], D: [24, 20], zoom: [2.6, 2.9], label: 'Aligné', dy: -30 },
-  { target: [734, 294], D: [16, -30], zoom: [2.2, 2.5], label: 'Aligné', dy: 100 },
-].map(c => ({ ...c, k: nearestNode(...c.target) }));
-CUS.forEach(c => c.P = MONO.segs[c.k].p.slice());
+const thin = (list, d) => list.filter((n, i) => i === 0 || Math.hypot(n.a[0] - list[i - 1].a[0], n.a[1] - list[i - 1].a[1]) > d);
+const OLDNODES = nodesOf([MONO]), NEWNODES = thin(nodesOf(parseAll(PATHS.new.d)), 16);
+
+// scene 4: real morph old -> new, computed from signed distance fields
+const SDFD = (() => {
+  const dec = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };
+  return { o: dec(SDF.old), n: dec(SDF.new) };
+})();
+const MCV = $('morphCv'), MCTX = MCV.getContext('2d'), MIMG = MCTX.createImageData(1920, 1080);
+const ZK = 1 / (2 * 95 * 95);
+function pAt(X, Y, zones, pAll) {
+  let p = pAll;
+  for (const z of zones) { if (z.P <= 0) continue; const dx = X - z.c[0], dy = Y - z.c[1]; const v = z.P * Math.exp(-(dx * dx + dy * dy) * ZK); if (v > p) p = v; }
+  return p;
+}
+function drawMorph(cx, cy, Z, zones, pAll, lineOp) {
+  const D = MIMG.data; D.fill(0);
+  const { w, h, x0, y0, res, scale } = SDF, O = SDFD.o, N = SDFD.n, inv = 1 / scale;
+  const sx0 = Math.max(0, Math.floor(960 + Z * (x0 - cx))), sx1 = Math.min(1920, Math.ceil(960 + Z * (x0 + w / res - cx)));
+  const sy0 = Math.max(0, Math.floor(540 + Z * (y0 - cy))), sy1 = Math.min(1080, Math.ceil(540 + Z * (y0 + h / res - cy)));
+  for (let sy = sy0; sy < sy1; sy++) {
+    const Y = cy + (sy + .5 - 540) / Z, gy = (Y - y0) * res - .5, iy = Math.floor(gy);
+    if (iy < 0 || iy >= h - 1) continue;
+    const fy = gy - iy;
+    for (let sx = sx0; sx < sx1; sx++) {
+      const X = cx + (sx + .5 - 960) / Z, gx = (X - x0) * res - .5, ix = Math.floor(gx);
+      if (ix < 0 || ix >= w - 1) continue;
+      const fx = gx - ix, k = iy * w + ix;
+      const o = ((O[k] * (1 - fx) + O[k + 1] * fx) * (1 - fy) + (O[k + w] * (1 - fx) + O[k + w + 1] * fx) * fy) * inv;
+      const n = ((N[k] * (1 - fx) + N[k + 1] * fx) * (1 - fy) + (N[k + w] * (1 - fx) + N[k + w + 1] * fx) * fy) * inv;
+      if (o * Z > 2 && n * Z > 2) continue;
+      const p = pAt(X, Y, zones, pAll);
+      const e = (o + (n - o) * p) * Z;
+      if (e > 2) continue;
+      const a = clamp(.5 - e), r = lineOp * clamp(1.15 - Math.abs(e) * .95);
+      const A = r + a * (1 - r);
+      if (A <= 0) continue;
+      const i4 = (sy * 1920 + sx) * 4, wa = a * (1 - r);
+      D[i4] = 255; D[i4 + 1] = (45 * r + 255 * wa) / A; D[i4 + 2] = (63 * r + 255 * wa) / A; D[i4 + 3] = A * 255;
+    }
+  }
+  MCTX.putImageData(MIMG, 0, 0);
+}
+const ZONES = [
+  { c: [560, 600], pt: [559, 609], label: 'U et G séparés', zoom: [2.0, 2.15] },
+  { c: [850, 490], pt: [888, 473], label: 'Angles adoucis', zoom: [2.1, 2.25] },
+  { c: [440, 500], pt: [358, 470], label: 'Traits plus épais', zoom: [2.0, 2.15] },
+];
+function drawLabel(text, op) {
+  const g = $('cuLabel'); g.innerHTML = '';
+  if (op <= 0) return;
+  const fs = 34, padX = 26, h = 64, w = text.length * fs * .55 + padX * 2;
+  const gg = el('g', { opacity: clamp(op * 1.5), transform: `translate(0 ${(1 - outC(op)) * 18})` }, g);
+  el('rect', { x: 960 - w / 2 + 3, y: 912 + 5, width: w, height: h, rx: h / 2, fill: '#000', opacity: .35, filter: 'url(#soft6)' }, gg);
+  el('rect', { x: 960 - w / 2, y: 912, width: w, height: h, rx: h / 2, fill: RED }, gg);
+  const tx = el('text', { x: 960, y: 912 + h * .67, 'text-anchor': 'middle', fill: '#fff', 'font-size': fs, 'font-weight': 700, 'font-family': 'Inter, system-ui, sans-serif' }, gg);
+  tx.textContent = text;
+}
 
 // scene 5: snow with depth
 const R = rng(42), flakes = [];
@@ -401,8 +471,8 @@ for (let i = 0; i < 170; i++) {
 }
 const RP = rng(99), puff = [];
 for (let i = 0; i < 34; i++) {
-  const x = 540 + RP() * 480, y = 380 + RP() * 110;
-  puff.push({ c: el('circle', { fill: '#fff' }, $('puff')), x, y, vx: (x - 780) * (1.2 + RP()) + (RP() - .5) * 200, vy: -120 - RP() * 260, r: 5 + RP() * 11 });
+  const x = 570 + RP() * 440, y = 270 + RP() * 120;
+  puff.push({ c: el('circle', { fill: '#fff' }, $('puff')), x, y, vx: (x - 790) * (1.2 + RP()) + (RP() - .5) * 200, vy: -120 - RP() * 260, r: 5 + RP() * 11 });
 }
 // taglines
 function makeTag(id, words) {
@@ -437,7 +507,7 @@ function drawEditor(group, { outline = null, items = [], ap = 1, inv = 1, tip = 
   if (ap <= 0) return;
   const sw = 1.5 * inv, as = 11 * inv, hs = 4.2 * inv;
   if (outline) el('path', { d: outline, fill: 'none', stroke: RED, 'stroke-width': sw, opacity: clamp(ap * 2.5) }, group);
-  const pj = items.map((_, j) => clamp((ap - j * .05) / .45));
+  const pj = items.map((_, j) => clamp((ap * (1 + .05 * items.length) - j * .05) / .45));
   items.forEach((it, j) => {
     const p = outC(pj[j]);
     for (const h of it.h || []) {
@@ -552,9 +622,9 @@ function render(t) {
       const s = strokeList[i];
       const p = seg(u, s.t0, s.t1);
       if (s.hatch) {
-        const w = 520 * p;
+        const w = 570 * p;
         $('hatchRect').setAttribute('width', w);
-        if (u >= s.t0 && u <= s.t1) { tip = toC(370 + w, 300 + (.5 + .5 * Math.sin(p * Math.PI * 2 * 18)) * 450); lift = 0; }
+        if (u >= s.t0 && u <= s.t1) { tip = toC(340 + w, 290 + (.5 + .5 * Math.sin(p * Math.PI * 2 * 18)) * 470); lift = 0; }
         continue;
       }
       s.p.setAttribute('stroke-dashoffset', s.len * (1 - p));
@@ -563,7 +633,7 @@ function render(t) {
       if (!tip && i + 1 < strokeList.length && u > s.t1 && u < strokeList[i + 1].t0) {
         const nx = strokeList[i + 1];
         const e = s.p.getPointAtLength(s.len);
-        const st = nx.hatch ? { x: 370, y: 300 } : nx.p.getPointAtLength(0);
+        const st = nx.hatch ? { x: 340, y: 290 } : nx.p.getPointAtLength(0);
         const k = inOut(seg(u, s.t1, nx.t0));
         const A = toC(e.x, e.y), B = toC(st.x, st.y);
         tip = [lerp(A[0], B[0], k), lerp(A[1], B[1], k)]; lift = Math.sin(k * Math.PI);
@@ -580,54 +650,62 @@ function render(t) {
     $('pencilShadow').setAttribute('opacity', .3 - L * .1);
   }
 
-  // ---- SCENE 4 : gros plans sur le vrai logo, on ajuste les points ----
+  // ---- SCENE 4 : l'ancien UG se transforme en nouveau, puis gros plans avant / après ----
   if (t >= T4 && t < T5) {
-    const i = Math.min(2, Math.floor((t - T4) / CU));
-    const v = t - T4 - i * CU;
-    const c = CUS[i];
-    const drag = seg(v, .85, 1.6);
-    const snapP = drag < .82 ? inOut(drag / .82) * .9 : lerp(.9, 1, outC((drag - .82) / .18));
-    const off = [c.D[0] * (1 - snapP), c.D[1] * (1 - snapP)];
-    const shape = moved(c.k, off);
-    const d = buildD(shape);
-    $('cuPath').setAttribute('d', d);
-    const Zc = lerp(c.zoom[0], c.zoom[1], inOut(seg(v, 0, CU)));
-    const cx = c.P[0] + lerp(-25, 25, inOut(seg(v, 0, CU))), cy = c.P[1] + c.dy;
+    const v4 = t - T4, C0 = OPEN + MORPH, C1 = C0 + 3 * CU;
+    let Zc, cx, cy, pAll = 0, lineOp = 1, ap = 1, zi = -1, v = 0, ghost = 0;
+    if (v4 < OPEN) {
+      Zc = lerp(1.2, 1.28, inOut(seg(v4, 0, OPEN))); cx = MONO_C[0]; cy = MONO_C[1];
+      lineOp = seg(v4, .1, .45); ap = seg(v4, .2, .75);
+    } else if (v4 < C0) {
+      v = v4 - OPEN;
+      const k = inOut(seg(v, .15, .95));
+      pAll = k;
+      Zc = 1.28 + .06 * Math.sin(k * Math.PI); cx = MONO_C[0]; cy = MONO_C[1];
+      ap = 1 - seg(v, .05, .2) + seg(v, .95, 1.15);
+    } else if (v4 < C1) {
+      pAll = 1;
+      zi = Math.min(2, Math.floor((v4 - C0) / CU)); v = v4 - C0 - zi * CU;
+      const z = ZONES[zi], q = inOut(seg(v, 0, CU));
+      Zc = lerp(z.zoom[0], z.zoom[1], q);
+      cx = z.c[0] + lerp(-15, 15, q); cy = z.c[1] + 25;
+      ghost = seg(v, .15, .45) * (1 - seg(v, 1.7, 1.9));
+    } else {
+      pAll = 1;
+      v = v4 - C1;
+      const k = inOut(seg(v, .7, OV));
+      const endC = [MONO_C[0] - (OLD_MC[0] - 960) / OLD_S, MONO_C[1] - (OLD_MC[1] - 540) / OLD_S];
+      Zc = lerp(1.28, OLD_S, k); cx = lerp(MONO_C[0], endC[0], k); cy = lerp(MONO_C[1], endC[1], k);
+      ghost = seg(v, 0, .25) * (1 - seg(v, .8, 1.2));
+      lineOp = 1 - seg(v, 1.0, 1.6); ap = 1 - seg(v, .8, 1.3);
+    }
+    drawMorph(cx, cy, Zc, [], pAll, lineOp);
     $('cuCam').setAttribute('transform', `translate(960 540) scale(${Zc}) translate(${-cx} ${-cy})`);
     const map = (x, y) => [960 + Zc * (x - cx), 540 + Zc * (y - cy)];
-    const W = 1000 / Zc, H = 600 / Zc;
-    const n = shape.segs.length, items = [];
-    shape.segs.forEach((g, k) => {
-      const a = g.p;
-      if (Math.abs(a[0] - cx) > W || Math.abs(a[1] - cy) > H) return;
-      const h = [];
-      if (g.t === 'C') h.push(g.c2);
-      const nx = shape.segs[(k + 1) % n]; if (nx.t === 'C') h.push(nx.c1);
-      items.push({ a, h, sel: k === c.k && v > .8, k });
-    });
-    items.sort((A, B) => (A.a[0] - B.a[0]));
-    const ap = seg(v, .05, .6) * (1 - seg(v, 1.85, 2.0));
-    const node = shape.segs[c.k].p;
-    drawEditor($('cuHandles'), {
-      outline: d, ap, items, inv: 1 / Zc,
-      tip: { x: node[0] + 30 / Zc, y: node[1] + 40 / Zc, text: `X ${Math.round(node[0])}  Y ${Math.round(node[1])}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.6, 1.75)) }
-    });
-    // smart guide when the point snaps into place
-    const gp = seg(drag, .7, .95) * (1 - seg(v, 1.75, 1.95));
-    const gg = $('cuGuide'); gg.innerHTML = '';
-    if (gp > 0) {
-      const yG = c.P[1];
-      el('line', { x1: cx - W * 1.2, y1: yG, x2: cx + W * 1.2, y2: yG, stroke: RED, 'stroke-width': 1.4 / Zc, 'stroke-dasharray': `${8 / Zc} ${6 / Zc}`, opacity: gp }, gg);
-      const pw = 70 / Zc, ph = 24 / Zc;
-      const lg = el('g', { opacity: gp }, gg);
-      el('rect', { x: node[0] - pw / 2, y: yG - ph - 34 / Zc, width: pw, height: ph, rx: 4 / Zc, fill: RED }, lg);
-      const tx = el('text', { x: node[0], y: yG - 34 / Zc - ph * .3, 'text-anchor': 'middle', fill: '#fff', 'font-size': 14 / Zc, 'font-weight': 600, 'font-family': 'Inter, system-ui, sans-serif' }, lg);
-      tx.textContent = c.label;
-      if (drag > .82 && drag < 1) el('circle', { cx: node[0], cy: node[1], r: (8 + 26 * (drag - .82) / .18) / Zc, fill: 'none', stroke: RED, 'stroke-width': 2 / Zc, opacity: 1 - (drag - .82) / .18 }, gg);
-    }
-    const [gx, gy] = map(...node);
-    const cur = v < .8 ? arc(inOut(seg(v, .3, .8)), [1550, 1020], [gx, gy]) : (v < 1.62 ? [gx, gy] : arc(inOut(seg(v, 1.62, 2.0)), [gx, gy], [gx + 180, gy + 150]));
-    setCursor(cur[0], cur[1], seg(v, .25, .4) * (1 - seg(v, 1.85, 2.0)), v > .8 && v < 1.62 ? 1 : 0);
+    // old outline as a dashed red ghost
+    const gh = $('cuGhost');
+    gh.setAttribute('opacity', ghost * .95);
+    gh.setAttribute('stroke-width', 2.2 / Zc);
+    gh.setAttribute('stroke-dasharray', `${9 / Zc} ${7 / Zc}`);
+    gh.setAttribute('stroke-dashoffset', -t * 40 / Zc);
+    const Wv = 1000 / Zc, Hv = 600 / Zc, items = [];
+    const list = pAll < .5 ? OLDNODES : NEWNODES;
+    list.forEach(n => { if (Math.abs(n.a[0] - cx) < Wv && Math.abs(n.a[1] - cy) < Hv) items.push({ a: n.a, h: n.h }); });
+    items.sort((A, B) => A.a[0] - B.a[0]);
+    if (zi >= 0) {
+      const z = ZONES[zi];
+      ap = seg(v, .05, .4) * (1 - seg(v, 1.7, 1.9));
+      const [gx, gy] = map(...z.pt);
+      const cur = v < .65 ? arc(inOut(seg(v, .2, .65)), [1550, 1020], [gx, gy]) : (v < 1.45 ? [gx, gy] : arc(inOut(seg(v, 1.45, 1.9)), [gx, gy], [gx + 200, gy + 160]));
+      setCursor(cur[0], cur[1], seg(v, .15, .3) * (1 - seg(v, 1.7, 1.9)), v > .65 && v < .8 ? 1 : 0);
+      if (v > .7) items.push({ a: z.pt, h: [], sel: true });
+      // click pulse
+      const cp = seg(v, .7, 1.1);
+      const cg = $('cuPulse'); cg.innerHTML = '';
+      if (cp > 0 && cp < 1) el('circle', { cx: z.pt[0], cy: z.pt[1], r: (8 + 34 * outC(cp)) / Zc, fill: 'none', stroke: RED, 'stroke-width': 2 / Zc, opacity: 1 - cp }, cg);
+      drawLabel(z.label, seg(v, .8, 1.15) * (1 - seg(v, 1.65, 1.85)));
+    } else { drawLabel('', 0); $('cuPulse').innerHTML = ''; }
+    drawEditor($('cuHandles'), { outline: null, ap, items, inv: 1 / Zc });
   }
 
   // ---- SCENE 5 : nouveau logo, on retire le texte, puis la version Noël ----
@@ -644,14 +722,14 @@ function render(t) {
 
     // logo layout: old composition -> monogram alone, centred -> Christmas recentring
     const pc = inOut(seg(u, 5.7, 6.9));
-    const pX = inOut(seg(x, 3.7, 4.7));
+    const pX = inOut(seg(x, .2, 1.6));
     const s = lerp(OLD_S, 1.0, pc);
-    const lcx = lerp(OLD_MC[0], 960, pc) - 40 * pX, lcy = lerp(OLD_MC[1], 450, pc) + 8 * pX;
-    const pin = outC(seg(u, 0, .8));
+    const lcx = lerp(OLD_MC[0], 960, pc) - 32 * pX, lcy = lerp(OLD_MC[1], 450, pc) + 50 * pX;
+    const pin = 1;
     const sIn = s * lerp(.94, 1, pin);
     $('nlLogo').setAttribute('transform', `translate(${lcx} ${lcy}) scale(${sIn}) translate(${-MONO_C[0]} ${-MONO_C[1]})`);
     const logoMap = (X, Y) => [lcx + sIn * (X - MONO_C[0]), lcy + sIn * (Y - MONO_C[1])];
-    $('nlMono').setAttribute('opacity', pin * (1 - seg(x, .8, 1.1)));
+    $('nlMono').setAttribute('opacity', 1 - seg(x, 1.0, 1.15));
     const ps1 = inOut(seg(u, 1.4, 2.4));
     $('monoShine').setAttribute('x', lerp(-500, 1300, ps1));
     $('monoShine').style.display = (ps1 > 0 && ps1 < 1) ? '' : 'none';
@@ -711,7 +789,7 @@ function render(t) {
 
     // taglines
     renderTag(TAG1, u, 7.0, 830, .16, 9.75, 2, .25);
-    renderTag(TAG2, u, 10.2, 840, .2, 11.55, -1, 0, 16);
+    renderTag(TAG2, u, 10.45, 840, .2, 11.6, -1, 0, 16);
     renderTag(TAG3, x, 4.3, 940, .2, null, -1, 0, 20);
 
     // ---- Christmas part ----
@@ -722,17 +800,19 @@ function render(t) {
     $('wipeEdge').setAttribute('y', my); $('wipeEdge').setAttribute('height', 160);
     $('baseWrap').style.display = x > 0 ? '' : 'none';
     $('frost').setAttribute('y', my + 45); $('frost').setAttribute('opacity', (pw > 0 && pw < 1) ? .9 : 0);
-    const pg = outExpo(seg(x, .9, 1.8));
-    const half = pg * 650;
-    $('garClipRect').setAttribute('x', 627 - half); $('garClipRect').setAttribute('width', half * 2);
-    $('garWrap').setAttribute('transform', `translate(0 ${lerp(30, 0, pg)})`);
-    $('garWrap').style.display = x > .9 ? '' : 'none';
-    const pb = seg(x, 1.25, 1.75), bp = [597, 1060];
-    $('bowWrap').setAttribute('transform', `translate(${bp[0]} ${bp[1]}) rotate(${lerp(-14, 0, outC(pb))}) scale(${pb <= 0 ? 0 : outBack(pb)}) translate(${-bp[0]} ${-bp[1]})`);
-    $('bowWrap').style.display = pb > 0 ? '' : 'none';
+    const wyF = 78.35 + .6848 * my;   // wipe line in flat coords: the flat logo stays below it
+    $('wipeInvEdge').setAttribute('y', wyF); $('wipeInvEdge').setAttribute('height', 160 * .6848);
+    $('wipeInvSolid').setAttribute('y', wyF + 160 * .6848 - .5);
+    const popIn = (id, p, pv, tilt) => {
+      $(id).style.display = p > 0 ? '' : 'none';
+      const s = p <= 0 ? 0 : outBack(p);
+      $(id).setAttribute('transform', `translate(${pv[0]} ${pv[1]}) rotate(${lerp(tilt, 0, outC(p))}) scale(${s} ${s * lerp(.75, 1, outC(p))}) translate(${-pv[0]} ${-pv[1]})`);
+    };
+    popIn('leftWrap', seg(x, .95, 1.45), [384, 1080], -10);
+    popIn('rightWrap', seg(x, 1.2, 1.7), [882, 1082], 10);
     const pf = seg(x, 2.0, 2.55);
     const hy = lerp(-1100, 0, inQ(pf)), rot = lerp(-24, 0, outC(pf));
-    const sq = seg(x, 2.55, 3.05), squash = 1 - .1 * Math.sin(sq * Math.PI) * (1 - sq), pv = [800, 470];
+    const sq = seg(x, 2.55, 3.05), squash = 1 - .1 * Math.sin(sq * Math.PI) * (1 - sq), pv = [790, 340];
     $('hatWrap').setAttribute('transform', `translate(0 ${hy}) translate(${pv[0]} ${pv[1]}) rotate(${rot}) scale(${2 - squash} ${squash}) translate(${-pv[0]} ${-pv[1]})`);
     $('hatWrap').style.display = x > 2.0 ? '' : 'none';
     const blur = pf > 0 && pf < 1 ? 4 + 26 * pf : 0;
@@ -746,9 +826,9 @@ function render(t) {
     }
     const xinv = 1 / (sIn * XS_IN);
     const sHat = seg(x, 2.6, 3.05) * (1 - seg(x, 3.35, 3.6));
-    const sGar = seg(x, 1.65, 2.0) * (1 - seg(x, 2.25, 2.45));
-    if (sHat > 0) drawSel($('selFrame'), [515, 70, 725, 600], sHat, xinv, 'Bonnet');
-    else if (sGar > 0) drawSel($('selFrame'), [38, 885, 1182, 362], sGar, xinv, 'Guirlande');
+    const sGift = seg(x, 1.45, 1.75) * (1 - seg(x, 1.95, 2.15));
+    if (sHat > 0) drawSel($('selFrame'), [560, 40, 610, 525], sHat, xinv, 'Bonnet');
+    else if (sGift > 0) drawSel($('selFrame'), [128, 798, 510, 296], sGift, xinv, 'Cadeau');
     else drawSel($('selFrame'), [0, 0, 0, 0], 0);
     $('imgFinal').setAttribute('opacity', seg(x, 3.35, 3.65));
     const ps = inOut(seg(x, 3.9, 4.9));

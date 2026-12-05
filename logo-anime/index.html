@@ -47,59 +47,81 @@ const STARS = [
   [1140,250],[90,780],[1225,820],[455,190],[830,175],[30,470]
 ].map(([x,y]) => ({ x, y, ph: rnd(), k: 1 + Math.floor(rnd()*2), size: 6 + rnd()*10 }));
 
-// Flocons : 3 couches (loin / milieu / près). Vitesse verticale = n tours d'écran par période.
+// Flocons : 3 couches. Déplacements = nombres entiers de tours d'écran par période (boucle parfaite).
 const FLAKES = [];
 const layers = [
-  { n: 70,  r: [1.2, 2.4], loops: 1, a: 0.55, sway: 8  },
-  { n: 45,  r: [2.4, 4.0], loops: 2, a: 0.75, sway: 16 },
-  { n: 18,  r: [4.5, 7.0], loops: 3, a: 0.9,  sway: 26 },
+  { n: 120, r: [1.2, 2.4], loops: 1, wx: 0, a: 0.55, sway: 10 },
+  { n: 75,  r: [2.4, 4.0], loops: 2, wx: 1, a: 0.8,  sway: 20 },
+  { n: 30,  r: [4.5, 8.0], loops: 3, wx: 1, a: 0.95, sway: 34 },
 ];
 for (const L of layers) {
   for (let i = 0; i < L.n; i++) {
     FLAKES.push({
-      x: rnd() * S, y0: rnd() * (S + 40),
+      x0: rnd() * S, y0: rnd() * (S + 40),
       r: L.r[0] + rnd() * (L.r[1] - L.r[0]),
-      loops: L.loops, a: L.a * (0.7 + rnd() * 0.3),
-      sway: L.sway * (0.5 + rnd()), sk: 1 + Math.floor(rnd() * 2), sp: rnd(),
+      loops: L.loops, wx: L.wx, a: L.a * (0.7 + rnd() * 0.3),
+      sway: L.sway * (0.5 + rnd()), sk: 1 + Math.floor(rnd() * 3), sp: rnd(),
       blur: L.r[1] > 5,
     });
   }
 }
-// Éclats sur la neige du sol
-const GLINTS = Array.from({ length: 14 }, () => ({
-  x: 40 + rnd() * (S - 80), y: 1135 + rnd() * 100, ph: rnd(), s: 5 + rnd() * 7,
+// Paillettes dorées qui montent
+const EMBERS = Array.from({ length: 40 }, () => ({
+  x0: rnd() * S, y0: rnd() * S, loops: 1, sway: 15 + rnd() * 30, sk: 1 + Math.floor(rnd() * 2),
+  sp: rnd(), r: 1.5 + rnd() * 3, tw: 2 + Math.floor(rnd() * 4),
 }));
+// Éclats sur la neige du sol
+const GLINTS = Array.from({ length: 20 }, () => ({
+  x: 40 + rnd() * (S - 80), y: 1135 + rnd() * 100, ph: rnd(), s: 5 + rnd() * 8,
+}));
+const BULB_COLORS = [[255,70,60],[80,255,120],[255,210,80],[90,160,255]];
+const BOW = { x: 605, y: 1000, rx: 195, ry: 145 };
 
 // ---------- Chargement des images ----------
 const load = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
-let logo, mask, shineCv, shineCtx, pomCv, bgGlowCv, bgGlowCtx;
+let logo, mask, shineCv, shineCtx, pomCv, bowCv, bgGlowCv, bgGlowCtx;
 
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-function prepare() {
-  // Découpe du pompon (disque à bord doux) pour le faire rebondir
-  pomCv = makeCanvas(S, S);
-  const p = pomCv.getContext('2d');
+function cutout(shape) {
+  const c = makeCanvas(S, S), p = c.getContext('2d');
   p.drawImage(logo, 0, 0);
   p.globalCompositeOperation = 'destination-in';
-  const g = p.createRadialGradient(POMPOM.x, POMPOM.y, POMPOM.r * 0.82, POMPOM.x, POMPOM.y, POMPOM.r * 1.04);
-  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  p.fillStyle = g; p.fillRect(0, 0, S, S);
+  shape(p);
+  return c;
+}
 
+function prepare() {
+  pomCv = cutout(p => {
+    const g = p.createRadialGradient(POMPOM.x, POMPOM.y, POMPOM.r * 0.82, POMPOM.x, POMPOM.y, POMPOM.r * 1.04);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    p.fillStyle = g; p.fillRect(0, 0, S, S);
+  });
+  bowCv = cutout(p => {
+    p.save(); p.translate(BOW.x, BOW.y); p.scale(1, BOW.ry / BOW.rx);
+    const g = p.createRadialGradient(0, 0, BOW.rx * 0.7, 0, 0, BOW.rx);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    p.fillStyle = g; p.beginPath(); p.arc(0, 0, BOW.rx, 0, TAU); p.fill(); p.restore();
+  });
   shineCv = makeCanvas(S, S); shineCtx = shineCv.getContext('2d');
   bgGlowCv = makeCanvas(S, S); bgGlowCtx = bgGlowCv.getContext('2d');
 }
 
-// ---------- Dessin ----------
+// ---------- Outils ----------
 const wave = (t, k = 1, ph = 0) => Math.sin(TAU * (t / PERIOD * k + ph));
 const pos = (t, k = 1, ph = 0) => 0.5 + 0.5 * wave(t, k, ph);
+// « Battement » : 4 temps par boucle, attaque rapide puis retombée
+function beat(t, every = 1.5, off = 0) {
+  const ph = (((t - off) % every) + every) % every / every;
+  return ph < 0.06 ? ph / 0.06 : Math.exp(-(ph - 0.06) * 7);
+}
 
-function star4(c, x, y, s, a) {
+function star4(c, x, y, s, a, col = '255,255,255') {
   c.save();
-  c.globalAlpha = a;
+  c.globalAlpha = Math.min(1, a);
   c.translate(x, y);
   const g = c.createRadialGradient(0, 0, 0, 0, 0, s * 0.9);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,240,220,0)');
+  g.addColorStop(0, `rgba(${col},1)`); g.addColorStop(1, `rgba(${col},0)`);
   c.fillStyle = g;
   c.beginPath(); c.arc(0, 0, s * 0.9, 0, TAU); c.fill();
   c.fillStyle = '#fff';
@@ -110,22 +132,57 @@ function star4(c, x, y, s, a) {
   c.restore();
 }
 
+function shine(t, u) {
+  const cx = -400 + u * (S + 800);
+  shineCtx.globalCompositeOperation = 'source-over';
+  shineCtx.clearRect(0, 0, S, S);
+  shineCtx.save();
+  shineCtx.translate(cx, S / 2);
+  shineCtx.rotate(-0.45);
+  for (const [x0, w, a] of [[-120, 240, 0.9], [150, 50, 0.6]]) {
+    const lg = shineCtx.createLinearGradient(x0, 0, x0 + w, 0);
+    lg.addColorStop(0, 'rgba(255,255,255,0)');
+    lg.addColorStop(0.5, `rgba(255,255,255,${a})`);
+    lg.addColorStop(1, 'rgba(255,255,255,0)');
+    shineCtx.fillStyle = lg;
+    shineCtx.fillRect(x0, -S, w, S * 2);
+  }
+  shineCtx.restore();
+  shineCtx.globalCompositeOperation = 'destination-in';
+  shineCtx.drawImage(mask, 0, 0);
+  shineCtx.globalCompositeOperation = 'source-atop';
+  shineCtx.fillStyle = 'rgba(190,225,255,0.4)';
+  shineCtx.fillRect(0, 0, S, S);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.8;
+  ctx.drawImage(shineCv, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------- Dessin ----------
 function draw(t) {
   t = ((t % PERIOD) + PERIOD) % PERIOD;
+  const B = beat(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, S, S);
 
-  // Léger « souffle » de caméra
-  const z = 1 + 0.012 * pos(t, 1, 0.75);
-  ctx.setTransform(z, 0, 0, z, S / 2 * (1 - z), S / 2 * (1 - z));
+  // Caméra : léger roulis + « punch » de zoom sur chaque temps (marge de 6 % pour ne jamais voir les bords)
+  const z = 1.04 + 0.03 * B + 0.008 * pos(t, 1);
+  const rot = 0.014 * wave(t, 1, 0.1);
+  const dx = 6 * wave(t, 1, 0.35), dy = 5 * wave(t, 2, 0.6);
+  ctx.translate(S / 2 + dx, S / 2 + dy);
+  ctx.rotate(rot);
+  ctx.scale(z, z);
+  ctx.translate(-S / 2, -S / 2);
   ctx.drawImage(logo, 0, 0);
 
-  // Halo rouge qui pulse derrière les lettres (fond seulement)
+  // Halo rouge pulsé derrière les lettres (fond seulement), calé sur le battement
   bgGlowCtx.globalCompositeOperation = 'source-over';
   bgGlowCtx.clearRect(0, 0, S, S);
-  const gp = pos(t, 2, 0.75);
-  const rg = bgGlowCtx.createRadialGradient(600, 620, 60, 600, 620, 620);
-  rg.addColorStop(0, `rgba(255,40,40,${0.10 + 0.22 * gp})`);
+  const rg = bgGlowCtx.createRadialGradient(600, 620, 60, 600, 620, 640);
+  rg.addColorStop(0, `rgba(255,50,40,${0.12 + 0.45 * B})`);
+  rg.addColorStop(0.6, `rgba(255,30,30,${0.05 + 0.18 * B})`);
   rg.addColorStop(1, 'rgba(255,40,40,0)');
   bgGlowCtx.fillStyle = rg; bgGlowCtx.fillRect(0, 0, S, S);
   bgGlowCtx.globalCompositeOperation = 'destination-out';
@@ -136,99 +193,108 @@ function draw(t) {
 
   // Étoiles du ciel
   for (const s of STARS) {
-    const v = Math.max(0, wave(t, s.k, s.ph));
-    if (v > 0.02) star4(ctx, s.x, s.y, s.size * (0.4 + 0.6 * v), v * 0.9);
+    const v = Math.max(0, wave(t, s.k * 2, s.ph));
+    if (v > 0.02) star4(ctx, s.x, s.y, s.size * (0.4 + 0.8 * v), v);
   }
 
-  // Guirlande : chaque ampoule pulse avec un léger scintillement
+  // Étoile filante (une fois par boucle)
+  {
+    const u = (t - 3.6) / 0.7;
+    if (u > 0 && u < 1) {
+      const x = 480 + u * 560, y = 40 + u * 170;
+      const tail = 260, ang = Math.atan2(170, 560);
+      const a = Math.sin(Math.PI * u);
+      const g = ctx.createLinearGradient(x, y, x - tail * Math.cos(ang), y - tail * Math.sin(ang));
+      g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,220,180,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - tail * Math.cos(ang), y - tail * Math.sin(ang)); ctx.stroke();
+      star4(ctx, x, y, 9, a);
+    }
+  }
+
+  // Guirlande multicolore en chenillard
   ctx.globalCompositeOperation = 'lighter';
   BULBS.forEach(([x, y], i) => {
-    const base = pos(t, 2, i * 0.37);
-    const flick = 0.85 + 0.15 * wave(t, 9 + (i % 3) * 2, i * 0.21);
-    const a = (0.25 + 0.75 * base) * flick;
-    const R = 34 + 26 * base;
+    const step = Math.floor(t / 0.375);                 // 16 pas par boucle
+    const col = BULB_COLORS[(i + step) % 4];
+    const chase = Math.max(0, wave(t, 8, -i / 6));      // vague qui court le long du fil
+    const a = 0.35 + 0.65 * chase;
+    const R = 40 + 55 * chase;
     const g = ctx.createRadialGradient(x, y, 0, x, y, R);
-    g.addColorStop(0, `rgba(255,236,170,${0.95 * a})`);
-    g.addColorStop(0.25, `rgba(255,190,80,${0.55 * a})`);
-    g.addColorStop(1, 'rgba(255,140,30,0)');
+    g.addColorStop(0, `rgba(255,250,230,${a})`);
+    g.addColorStop(0.18, `rgba(${col},${0.85 * a})`);
+    g.addColorStop(1, `rgba(${col},0)`);
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+    if (chase > 0.85) {                                  // petit éclat en croix au pic
+      ctx.globalCompositeOperation = 'source-over';
+      star4(ctx, x, y, 10 * (chase - 0.85) / 0.15, (chase - 0.85) / 0.15, col.join(','));
+      ctx.globalCompositeOperation = 'lighter';
+    }
   });
   ctx.globalCompositeOperation = 'source-over';
 
-  // Pompon qui se balance / rebondit (agrandi pour recouvrir l'original)
+  // Pompon qui se balance et rebondit
   {
-    const sw = wave(t, 2, 0);
-    const bounce = Math.abs(wave(t, 2, 0.25));
-    const sc = 1.035 + 0.025 * bounce;
+    const sw = wave(t, 4, 0);
+    const sc = 1.07 + 0.05 * B;
     ctx.save();
     ctx.translate(POMPOM.ax, POMPOM.ay);
-    ctx.rotate(0.07 * sw);
+    ctx.rotate(0.1 * sw);
     ctx.scale(sc, sc);
     ctx.translate(-POMPOM.ax, -POMPOM.ay);
     ctx.drawImage(pomCv, 0, 0);
     ctx.restore();
   }
 
-  // Reflet lumineux qui balaie les lettres (masqué sur le blanc)
+  // Nœud qui « bat » avec le rythme
   {
-    const u = (t % PERIOD) / PERIOD;           // 0 → 1
-    const sweep = u < 0.45 ? u / 0.45 : null;  // le reflet passe pendant ~2.7 s puis pause
-    if (sweep !== null) {
-      const cx = -400 + sweep * (S + 800);
-      shineCtx.globalCompositeOperation = 'source-over';
-      shineCtx.clearRect(0, 0, S, S);
-      shineCtx.save();
-      shineCtx.translate(cx, S / 2);
-      shineCtx.rotate(-0.45);
-      const lg = shineCtx.createLinearGradient(-110, 0, 110, 0);
-      lg.addColorStop(0, 'rgba(255,255,255,0)');
-      lg.addColorStop(0.5, 'rgba(255,255,255,0.75)');
-      lg.addColorStop(1, 'rgba(255,255,255,0)');
-      shineCtx.fillStyle = lg;
-      shineCtx.fillRect(-110, -S, 220, S * 2);
-      const lg2 = shineCtx.createLinearGradient(140, 0, 180, 0);
-      lg2.addColorStop(0, 'rgba(255,255,255,0)');
-      lg2.addColorStop(0.5, 'rgba(255,255,255,0.5)');
-      lg2.addColorStop(1, 'rgba(255,255,255,0)');
-      shineCtx.fillStyle = lg2;
-      shineCtx.fillRect(140, -S, 40, S * 2);
-      shineCtx.restore();
-      shineCtx.globalCompositeOperation = 'destination-in';
-      shineCtx.drawImage(mask, 0, 0);
-      // ton légèrement froid/irisé pour un effet « givré »
-      shineCtx.globalCompositeOperation = 'source-atop';
-      shineCtx.fillStyle = 'rgba(200,230,255,0.35)';
-      shineCtx.fillRect(0, 0, S, S);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.55;
-      ctx.drawImage(shineCv, 0, 0);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    const sc = 1.02 + 0.07 * beat(t, 1.5, 0.12);
+    const r = 0.025 * wave(t, 4, 0.25);
+    ctx.save();
+    ctx.translate(BOW.x, 985); ctx.rotate(r); ctx.scale(sc, sc); ctx.translate(-BOW.x, -985);
+    ctx.drawImage(bowCv, 0, 0);
+    ctx.restore();
   }
 
-  // Éclats sur les baies et sur le nœud
+  // Reflets givrés sur les lettres (2 passages par boucle)
+  {
+    const u = (t % 3) / 3;
+    if (u < 0.55) shine(t, u / 0.55);
+  }
+
+  // Éclats sur les baies et le nœud
   BERRIES.forEach(([x, y], i) => {
-    const v = Math.max(0, wave(t, 1, i * 0.2 + 0.1));
-    if (v > 0.6) star4(ctx, x - 6, y - 7, 7 * (v - 0.6) / 0.4 + 1, (v - 0.6) / 0.4);
+    const v = Math.max(0, wave(t, 2, i * 0.2 + 0.1));
+    if (v > 0.5) star4(ctx, x - 6, y - 7, 9 * (v - 0.5) / 0.5 + 1, (v - 0.5) / 0.5);
   });
   {
-    const v = Math.max(0, wave(t, 1, 0.55));
-    if (v > 0.5) star4(ctx, 668, 935, 14 * (v - 0.5) / 0.5, (v - 0.5) / 0.5);
+    const v = Math.max(0, wave(t, 2, 0.55));
+    if (v > 0.4) star4(ctx, 668, 935, 16 * (v - 0.4) / 0.6, (v - 0.4) / 0.6);
   }
-  // Éclats de la neige au sol
   for (const g of GLINTS) {
-    const v = Math.max(0, wave(t, 2, g.ph));
-    if (v > 0.7) star4(ctx, g.x, g.y, g.s * (v - 0.7) / 0.3, (v - 0.7) / 0.3);
+    const v = Math.max(0, wave(t, 3, g.ph));
+    if (v > 0.6) star4(ctx, g.x, g.y, g.s * (v - 0.6) / 0.4, (v - 0.6) / 0.4);
   }
 
-  // Neige qui tombe (au premier plan)
+  // Premier plan (hors caméra) : paillettes dorées qui montent + neige poussée par le vent
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const H = S + 40;
+  ctx.globalCompositeOperation = 'lighter';
+  for (const e of EMBERS) {
+    const y = S - ((e.y0 + (t / PERIOD) * e.loops * S) % S);
+    const x = e.x0 + e.sway * Math.sin(TAU * (t / PERIOD * e.sk + e.sp));
+    const a = 0.35 + 0.65 * Math.max(0, wave(t, e.tw, e.sp));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, e.r * 4);
+    g.addColorStop(0, `rgba(255,230,150,${a})`); g.addColorStop(1, 'rgba(255,170,50,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, e.r * 4, 0, TAU); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  const H = S + 40, W = S + 40;
+  const gust = 40 * wave(t, 2, 0.2);
   for (const f of FLAKES) {
     const y = ((f.y0 + (t / PERIOD) * f.loops * H) % H) - 20;
-    const x = f.x + f.sway * Math.sin(TAU * (t / PERIOD * f.sk + f.sp));
+    const x = ((f.x0 + (t / PERIOD) * f.wx * W + f.sway * Math.sin(TAU * (t / PERIOD * f.sk + f.sp)) + gust * f.loops / 3) % W + W) % W - 20;
     ctx.globalAlpha = f.a;
     if (f.blur) {
       const g = ctx.createRadialGradient(x, y, 0, x, y, f.r * 1.6);
@@ -242,6 +308,7 @@ function draw(t) {
   }
   ctx.globalAlpha = 1;
 }
+
 
 window.renderFrame = t => draw(t);
 

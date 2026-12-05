@@ -20,6 +20,14 @@
 <div id="stage">
 <svg id="v" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <defs>
+    <radialGradient id="darkbg" cx="50%" cy="45%" r="75%">
+      <stop offset="0" stop-color="#1a1b22"/>
+      <stop offset=".6" stop-color="#0b0b10"/>
+      <stop offset="1" stop-color="#020203"/>
+    </radialGradient>
+    <mask id="monoMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254">
+      <use href="#monoDef" fill="#fff"/>
+    </mask>
     <!-- backgrounds -->
     <radialGradient id="night" cx="50%" cy="42%" r="75%">
       <stop offset="0" stop-color="#1c2753"/>
@@ -216,48 +224,30 @@
     <rect id="s3white" width="1920" height="1080" fill="#fbf8f1" opacity="0"/>
   </g>
 
-  <!-- ============ SCENE 4 : gros plans ============ -->
+  <!-- ============ SCENE 4 : gros plans sur le vrai logo ============ -->
   <g id="s4">
-    <rect width="1920" height="1080" fill="url(#night)"/>
-    <g id="bokeh" filter="url(#soft6)"></g>
-    <g id="cu1">
-      <g id="cu1Cam">
-        <path id="cu1Shape" fill="url(#letterGrad)" stroke="#24252b" stroke-width="7" filter="url(#dropF)"/>
-        <g id="cu1Handles"></g>
-      </g>
-    </g>
-    <g id="cu2">
-      <g id="cu2Cam">
-        <rect x="560" y="560" width="800" height="900" fill="url(#letterGrad)" stroke="#24252b" stroke-width="7" filter="url(#dropF)"/>
-        <g filter="url(#dropF)"><path id="cu2Snow" fill="url(#snowfill)" stroke="#8ea6c4" stroke-width="4" filter="url(#texF)"/></g>
-        <g id="cu2Handles"></g>
-      </g>
-    </g>
-    <g id="cu3">
-      <g id="cu3Cam">
-        <g filter="url(#dropF)"><path id="cu3Hat" fill="url(#velvet)" filter="url(#texF)"/></g>
-        <rect x="300" y="760" width="1120" height="190" rx="95" fill="url(#furGrad)" filter="url(#furF)"/>
-        <circle id="cu3Pom" r="0" fill="url(#furGrad)" filter="url(#furF)"/>
-        <g id="cu3Handles"></g>
-      </g>
+    <rect width="1920" height="1080" fill="url(#darkbg)"/>
+    <g id="cuCam">
+      <path id="cuPath" fill="#fff" fill-rule="evenodd"/>
+      <g id="cuGuide"></g>
+      <g id="cuHandles"></g>
     </g>
   </g>
 
-  <!-- ============ SCENE 5 : assemblage ============ -->
+  <!-- ============ SCENE 5 : nouveau logo, puis version Noël ============ -->
   <g id="s5">
-    <rect width="1920" height="1080" fill="url(#night)"/>
+    <rect width="1920" height="1080" fill="url(#darkbg)"/>
+    <rect id="s5night" width="1920" height="1080" fill="url(#night)" opacity="0"/>
     <g id="snowBack"></g>
-    <g id="finalCam">
-      <g id="logoMove">
-        <g id="logoFrame">
-          <g id="flatMono"><use href="#monoDef" fill="#fff"/></g>
-          <g id="baseWrap" mask="url(#wipeMask)">
-            <image href="assets/noel-base.png" width="1254" height="1254"/>
-          </g>
+    <g id="nlCam">
+      <g id="nlLogo">
+        <use id="nlMono" href="#monoDef" fill="#fff"/>
+        <g mask="url(#monoMask)"><rect id="monoShine" x="-400" y="0" width="160" height="1400" fill="url(#shineGrad)" transform="rotate(20)"/></g>
+        <g id="nlText"></g>
+        <g id="xmas" transform="translate(316.85 150.56) scale(0.5618)">
+          <g id="baseWrap" mask="url(#wipeMask)"><image href="assets/noel-base.png" width="1254" height="1254"/></g>
           <g mask="url(#baseMask)"><rect id="frost" x="0" y="0" width="1254" height="70" fill="url(#frostLine)" opacity="0"/></g>
-          <g id="garWrap" clip-path="url(#garClip)">
-            <image href="assets/noel-guirlande.png" width="1254" height="1254"/>
-          </g>
+          <g id="garWrap" clip-path="url(#garClip)"><image href="assets/noel-guirlande.png" width="1254" height="1254"/></g>
           <g id="bowWrap"><image href="assets/noel-noeud.png" width="1254" height="1254"/></g>
           <g id="hatWrap"><image href="assets/noel-bonnet.png" width="1254" height="1254"/></g>
           <image id="imgFinal" href="assets/noel-final.png" width="1254" height="1254" opacity="0"/>
@@ -265,12 +255,13 @@
           <g mask="url(#artMask)"><rect id="shine" x="-400" y="-200" width="260" height="1700" fill="url(#shineGrad)" transform="rotate(20)"/></g>
           <g id="selFrame"></g>
         </g>
+        <g id="textSel"></g>
       </g>
-      <g id="newText"></g>
-      <g id="textSel"></g>
       <g id="letterSnow"></g>
     </g>
-    <g id="tagline" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="66" letter-spacing="1"></g>
+    <g id="tag1" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="62" letter-spacing="1"></g>
+    <g id="tag2" font-family="Inter, system-ui, sans-serif" font-weight="600" font-style="italic" font-size="56" letter-spacing=".5"></g>
+    <g id="tag3" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="62" letter-spacing="1"></g>
     <g id="snowMid"></g>
     <g id="snowFront" filter="url(#soft6)"></g>
   </g>
@@ -307,16 +298,18 @@ const outExpo = p => p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
 const outBack = p => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
 const show = (id, on) => $(id).style.display = on ? '' : 'none';
 function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-// curved cursor travel (quadratic arc)
 function arc(p, a, b, bend = .18) {
   const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
-  const c = [mx - dy * bend, my + dx * bend];
-  const q = 1 - p;
+  const c = [mx - dy * bend, my + dx * bend], q = 1 - p;
   return [q * q * a[0] + 2 * q * p * c[0] + p * p * b[0], q * q * a[1] + 2 * q * p * c[1] + p * p * b[1]];
 }
 
 // ---------- timeline ----------
-const T2 = 3.4, T3 = 6.2, T4 = 12.7, CU = 2.0, T5 = T4 + 3 * CU, DURATION = T5 + 13.4;
+// 1 ancien logo 0–3.4 | 2 la lumière 3.4–6.2 | 3 croquis 6.2–10.5 | 4 gros plans 10.5–16.5
+// 5 nouveau logo + texte retiré 16.5–26.3 | « Mais pendant les fêtes… » | version Noël → fin
+const T2 = 3.4, T3 = 6.2, T4 = 10.5, CU = 2.0, T5 = T4 + 3 * CU;
+const XM = 11.8;                       // start of the Christmas part (relative to T5)
+const DURATION = T5 + XM + 7.4;
 
 // ---------- static setup ----------
 $('monoDef').setAttribute('d', PATHS.mono.d);
@@ -324,108 +317,117 @@ $('oldMonoPath').setAttribute('d', PATHS.mono.d);
 const oldLetters = [], newLetters = [];
 for (const word of ['united', 'games']) for (const d of PATHS.letters[word]) {
   let g = el('g', {}, $('oldText')); el('path', { d, fill: '#fff', 'fill-rule': 'evenodd' }, g); oldLetters.push(g);
-  g = el('g', {}, $('newText')); el('path', { d, fill: '#fff', 'fill-rule': 'evenodd' }, g); newLetters.push(g);
+  g = el('g', {}, $('nlText')); el('path', { d, fill: '#fff', 'fill-rule': 'evenodd' }, g); newLetters.push(g);
 }
 const letterBoxes = newLetters.map(g => g.getBBox());
 const OLD_S = .78, OLD_X = 960 - 627 * OLD_S, OLD_Y = 540 - 627 * OLD_S;
 const MONO_C = [(384 + 873) / 2, (293 + 758) / 2];
-const XS = .52, XW = 1254 * XS, XX = 960 - XW / 2, XY = 78;
-const F2X = { s: 1.78, tx: -564, ty: -268 };
+const OLD_MC = [960 + OLD_S * (MONO_C[0] - 627), 540 + OLD_S * (MONO_C[1] - 627)];   // mono centre on screen in the old layout
+const XS_IN = .5618;   // christmas image -> flat coords scale (inside nlLogo)
 
 // scene 2: two pieces + sparks
 const PIECES = [{ clip: 'clipU', c: [440, 560], dir: -1 }, { clip: 'clipG', c: [700, 525], dir: 1 }];
 const pieceEls = PIECES.map(pc => {
   const outer = el('g', {}, $('pieces'));
   const inner = el('g', { 'clip-path': `url(#${pc.clip})` }, outer);
-  const u = el('use', { href: '#monoDef', fill: '#fff' }, inner);
-  return { outer, u };
+  return { outer, u: el('use', { href: '#monoDef', fill: '#fff' }, inner) };
 });
-const R2 = rng(7);
-const sparks = [];
+const R2 = rng(7), sparks = [];
 for (let i = 0; i < 70; i++) {
   const side = R2() < .5 ? -1 : 1;
-  sparks.push({
-    l: el('line', { stroke: '#fff3d1', 'stroke-linecap': 'round' }, $('sparks')),
-    t0: .75 + R2() * 1.5, y: 540 + (R2() - .5) * 520, vx: side * (250 + R2() * 900), vy: (R2() - .5) * 260, w: 1 + R2() * 2.6, life: .5 + R2() * .7
-  });
+  sparks.push({ l: el('line', { stroke: '#fff3d1', 'stroke-linecap': 'round' }, $('sparks')), t0: .75 + R2() * 1.5, y: 540 + (R2() - .5) * 520, vx: side * (250 + R2() * 900), vy: (R2() - .5) * 260, w: 1 + R2() * 2.6, life: .5 + R2() * .7 });
 }
 
-// scene 3: sketch strokes (pencil follows every stroke)
-const SK = { S: 1.22, cx: 628, cy: 500 };
+// scene 3: sketch strokes
+const SK = { S: 1.22, cx: 628, cy: 525 };
 const strokeList = [];
 function addStroke(d, dur, opts = {}) {
   const parent = opts.guide ? $('guides') : $('strokes');
   const p = el('path', { d }, parent);
-  if (opts.width) p.setAttribute('stroke-width', opts.width);
   let g = null;
-  if (!opts.guide && !opts.noGhost) g = el('path', { d }, $('ghost'));
+  if (!opts.guide) g = el('path', { d }, $('ghost'));
   const len = p.getTotalLength();
-  p.setAttribute('stroke-dasharray', `${len} ${len + 10}`); p.setAttribute('stroke-dashoffset', len);
-  if (g) { g.setAttribute('stroke-dasharray', `${len} ${len + 10}`); g.setAttribute('stroke-dashoffset', len); }
+  for (const e of [p, g]) if (e) { e.setAttribute('stroke-dasharray', `${len} ${len + 10}`); e.setAttribute('stroke-dashoffset', len); }
   strokeList.push({ p, g, len, dur, hatch: false });
 }
-// construction lines (ruler) and compass circles
-addStroke('M300,293 L960,293', .12, { guide: 1 });
-addStroke('M960,758 L300,758', .12, { guide: 1 });
-addStroke('M384,215 L384,835', .1, { guide: 1 });
-addStroke('M873,835 L873,215', .1, { guide: 1 });
-addStroke('M827,602 A155,155 0 1 1 826.9,601', .26, { guide: 1 });
-addStroke('M600,598 A108,108 0 1 1 599.9,597', .22, { guide: 1 });
-addStroke('M335,293 L335,758 M328,293 L342,293 M328,758 L342,758', .16, { guide: 1 });
-// monogram, sub-path by sub-path
-const monoSubs = PATHS.mono.d.split(/(?=M)/).filter(s => s.trim());
-for (const s of monoSubs) addStroke(s, .0, {});
-// hatching pass (special)
-strokeList.push({ hatch: true, dur: .5 });
-// christmas additions
-addStroke('M598,350 C640,200 790,150 885,215 C945,258 965,340 962,440', .28);
-addStroke('M600,352 Q750,280 905,348 Q915,382 900,402 Q752,328 612,392 Q590,372 600,352 Z', .26);
-addStroke('M962,440 m-34,0 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0', .14);
-addStroke('M372,300 C368,276 398,264 420,270 C442,258 476,268 474,294 C478,308 466,314 460,304 C455,318 442,318 438,306 C428,318 408,318 404,304 C394,316 374,312 372,300 Z', .18);
-addStroke('M730,438 C728,416 760,408 790,414 C820,404 868,412 872,432 C876,446 862,450 856,440 C850,454 834,454 830,442 C816,454 792,452 790,440 C776,452 742,452 730,438 Z', .18);
-addStroke('M330,790 q22,-26 44,-4 q20,-26 44,-4 q22,-26 44,-4 q22,-26 44,-4 q22,-26 44,-4 M676,782 q22,-26 44,-4 q22,-26 44,-4 q22,-26 44,-4 q22,-26 44,-4 q20,-26 44,-4', .32);
-addStroke('M612,776 c-42,-34 -78,-10 -66,14 c12,22 44,8 66,-14 Z M612,776 c42,-34 78,-10 66,14 c-12,22 -44,8 -66,-14 Z M606,782 l-26,48 M618,782 l26,48', .24);
-addStroke('M430,780 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M450,792 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M790,786 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0', .16);
-// mono sub-path durations proportional to length (1.35 s in total)
-const monoStrokes = strokeList.filter((s, i) => i >= 7 && i < 7 + monoSubs.length);
-const monoTotal = monoStrokes.reduce((a, s) => a + s.len, 0);
-monoStrokes.forEach(s => s.dur = Math.max(.06, 1.2 * s.len / monoTotal));
-// schedule
-let tt = .3;
-const GAP = .07;
+addStroke('M300,293 L960,293', .14, { guide: 1 });
+addStroke('M960,758 L300,758', .14, { guide: 1 });
+addStroke('M384,215 L384,835', .12, { guide: 1 });
+addStroke('M873,835 L873,215', .12, { guide: 1 });
+addStroke('M827,602 A155,155 0 1 1 826.9,601', .3, { guide: 1 });
+addStroke('M600,598 A108,108 0 1 1 599.9,597', .26, { guide: 1 });
+addStroke('M335,293 L335,758 M328,293 L342,293 M328,758 L342,758', .18, { guide: 1 });
+addStroke('M300,432 L960,432', .12, { guide: 1 });
+addStroke(PATHS.mono.d, 1.6, {});
+strokeList.push({ hatch: true, dur: .65 });
+let tt = .3; const GAP = .08;
 for (const s of strokeList) { s.t0 = tt; s.t1 = tt + s.dur; tt = s.t1 + GAP; }
 const SKETCH_END = tt;
 
-// scene 4: bokeh
-const R4 = rng(21), bokeh = [];
-for (let i = 0; i < 26; i++) bokeh.push({ c: el('circle', { fill: '#cfe0ff' }, $('bokeh')), x: R4() * 1920, y: R4() * 1080, r: 6 + R4() * 22, sp: 15 + R4() * 30, op: .08 + R4() * .18 });
+// scene 4: editable copy of the real monogram path
+function parsePath(d) {
+  const toks = d.match(/[MLCZ]|-?\d*\.?\d+/g); let i = 0; const num = () => +toks[i++];
+  const sub = { start: null, segs: [] };
+  while (i < toks.length) {
+    const c = toks[i++];
+    if (c === 'M') sub.start = [num(), num()];
+    else if (c === 'L') sub.segs.push({ t: 'L', p: [num(), num()] });
+    else if (c === 'C') sub.segs.push({ t: 'C', c1: [num(), num()], c2: [num(), num()], p: [num(), num()] });
+  }
+  return sub;
+}
+const MONO = parsePath(PATHS.mono.d);
+const buildD = s => 'M' + s.start.join(',') + s.segs.map(g => g.t === 'L' ? `L${g.p.join(',')}` : `C${g.c1.join(',')} ${g.c2.join(',')} ${g.p.join(',')}`).join('') + 'Z';
+function nearestNode(x, y) { let best = 0, bd = 1e9; MONO.segs.forEach((g, k) => { const d = Math.hypot(g.p[0] - x, g.p[1] - y); if (d < bd) { bd = d; best = k; } }); return best; }
+function moved(k, off) {
+  const s = JSON.parse(JSON.stringify(MONO)), n = s.segs.length, add = (p) => { p[0] += off[0]; p[1] += off[1]; };
+  add(s.segs[k].p); if (s.segs[k].t === 'C') add(s.segs[k].c2);
+  const nx = s.segs[(k + 1) % n]; if (nx.t === 'C') add(nx.c1);
+  if (k === n - 1) add(s.start);
+  return s;
+}
+const CUS = [
+  { target: [463, 294], D: [10, 28], zoom: [2.5, 2.8], label: 'Aligné', dy: 90 },
+  { target: [790, 690], D: [24, 20], zoom: [2.6, 2.9], label: 'Aligné', dy: -30 },
+  { target: [734, 294], D: [16, -30], zoom: [2.2, 2.5], label: 'Aligné', dy: 100 },
+].map(c => ({ ...c, k: nearestNode(...c.target) }));
+CUS.forEach(c => c.P = MONO.segs[c.k].p.slice());
 
 // scene 5: snow with depth
 const R = rng(42), flakes = [];
 for (let i = 0; i < 170; i++) {
   const layer = i < 110 ? 0 : (i < 150 ? 1 : 2);
-  const parent = [$('snowBack'), $('snowMid'), $('snowFront')][layer];
-  flakes.push({
-    c: el('circle', { fill: '#fff' }, parent), x: R() * 1920, y0: R() * 1180,
-    sp: [35, 85, 170][layer] + R() * 40, r: [1 + R() * 1.6, 2.4 + R() * 1.8, 7 + R() * 7][layer],
-    ph: R() * 6.28, amp: 8 + R() * 24, op: [.35 + R() * .4, .85, .55][layer]
-  });
+  flakes.push({ c: el('circle', { fill: '#fff' }, [$('snowBack'), $('snowMid'), $('snowFront')][layer]), x: R() * 1920, y0: R() * 1180, sp: [35, 85, 170][layer] + R() * 40, r: [1 + R() * 1.6, 2.4 + R() * 1.8, 7 + R() * 7][layer], ph: R() * 6.28, amp: 8 + R() * 24, op: [.35 + R() * .4, .85, .55][layer] });
 }
-// hat landing puff
 const RP = rng(99), puff = [];
 for (let i = 0; i < 34; i++) {
   const x = 540 + RP() * 480, y = 380 + RP() * 110;
   puff.push({ c: el('circle', { fill: '#fff' }, $('puff')), x, y, vx: (x - 780) * (1.2 + RP()) + (RP() - .5) * 200, vy: -120 - RP() * 260, r: 5 + RP() * 11 });
 }
-// tagline words
-const tagWords = [['Nouveau', '#ffffff'], ['logo.', '#ffffff'], ['Plus', '#b8c6ee'], ['simple.', '#b8c6ee']].map(([w, c]) => {
-  const t = el('text', { fill: c }, $('tagline')); t.textContent = w; return t;
-});
-let tagLayout = null;
-function layoutTagline() {
-  const gap = 18; const ws = tagWords.map(t => t.getComputedTextLength());
-  const total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1) + 16;
-  let x = 960 - total / 2; tagLayout = ws.map((w, i) => { const xx = x + (i >= 2 ? 16 : 0); x += w + gap; return xx; });
+// taglines
+function makeTag(id, words) {
+  const els = words.map(([w, c]) => { const t = el('text', { fill: c }, $(id)); t.textContent = w; return t; });
+  return { els, xs: null };
+}
+const TAG1 = makeTag('tag1', [['Nouveau', '#fff'], ['logo.', '#fff'], ['Plus', '#9aa3b8'], ['simple.', '#9aa3b8']]);
+const TAG2 = makeTag('tag2', [['Mais', '#dfe7ff'], ['pendant', '#dfe7ff'], ['les', '#dfe7ff'], ['fêtes…', '#dfe7ff']]);
+const TAG3 = makeTag('tag3', [['Joyeux', '#fff'], ['Noël', '#ff4b57'], ['!', '#ff4b57']]);
+function layoutTag(T, gap = 18, breakAt = -1) {
+  const ws = T.els.map(t => t.getComputedTextLength());
+  const extra = breakAt >= 0 ? 16 : 0;
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1) + extra;
+  let x = 960 - total / 2;
+  T.xs = ws.map((w, i) => { const xx = x + (breakAt >= 0 && i >= breakAt ? extra : 0); x += w + gap; return xx; });
+}
+function renderTag(T, u, start, y, step = .16, out = null, breakAt = -1, pause = .25, gap = 18) {
+  if (!T.xs) layoutTag(T, gap, breakAt);
+  T.els.forEach((w, i) => {
+    const st = start + i * step + (breakAt >= 0 && i >= breakAt ? pause : 0);
+    const p = outC(seg(u, st, st + .6));
+    const o = out ? 1 - seg(u, out, out + .5) : 1;
+    w.setAttribute('x', T.xs[i]); w.setAttribute('y', y + lerp(26, 0, p) - (out ? 14 * seg(u, out, out + .5) : 0));
+    w.setAttribute('opacity', p * o);
+  });
 }
 
 // ---------- overlays (thin red lines) ----------
@@ -435,7 +437,7 @@ function drawEditor(group, { outline = null, items = [], ap = 1, inv = 1, tip = 
   if (ap <= 0) return;
   const sw = 1.5 * inv, as = 11 * inv, hs = 4.2 * inv;
   if (outline) el('path', { d: outline, fill: 'none', stroke: RED, 'stroke-width': sw, opacity: clamp(ap * 2.5) }, group);
-  const pj = items.map((_, j) => clamp((ap - j * .12) / .45));
+  const pj = items.map((_, j) => clamp((ap - j * .05) / .45));
   items.forEach((it, j) => {
     const p = outC(pj[j]);
     for (const h of it.h || []) {
@@ -445,7 +447,7 @@ function drawEditor(group, { outline = null, items = [], ap = 1, inv = 1, tip = 
     }
   });
   items.forEach((it, j) => {
-    const s = pj[j] <= 0 ? 0 : outBack(pj[j]), sz = as * s;
+    const sz = as * (pj[j] <= 0 ? 0 : outBack(pj[j]));
     el('rect', { x: it.a[0] - sz / 2, y: it.a[1] - sz / 2, width: sz, height: sz, fill: it.sel ? RED : '#fff', stroke: RED, 'stroke-width': sw }, group);
   });
   if (tip && tip.op > 0) {
@@ -489,22 +491,14 @@ function render(t) {
   setCursor(0, 0, 0);
   $('grainTurb').setAttribute('seed', Math.floor(t * 24) % 97);
 
-  // ---- SCENE 1 : ancien logo ----
+  // ---- SCENE 1 : ancien logo, la caméra plonge dans le monogramme ----
   if (t < T2) {
-    const z = lerp(1, 1.12, inOut(seg(t, 0, T2)));
-    $('oldCam').setAttribute('transform', `translate(960 540) scale(${z}) translate(-960 -540) translate(${OLD_X} ${OLD_Y}) scale(${OLD_S})`);
+    const p = inOut(seg(t, .5, T2));
+    const z = lerp(1, 1.4, p), fx = lerp(960, OLD_MC[0], p), fy = lerp(540, OLD_MC[1], p);
+    $('oldCam').setAttribute('transform', `translate(960 540) scale(${z}) translate(${-fx} ${-fy}) translate(${OLD_X} ${OLD_Y}) scale(${OLD_S})`);
     $('oldCam').setAttribute('opacity', outC(seg(t, 0, .7)));
-    oldLetters.forEach((g, i) => {
-      const word = i < 6 ? i : i - 6, cnt = i < 6 ? 6 : 5;
-      const dist = Math.abs(word - (cnt - 1) / 2);
-      const st = 1.45 + (3 - dist) * .1 + (i >= 6 ? .08 : 0);
-      const p = inC(seg(t, st, st + .4));
-      g.setAttribute('opacity', 1 - p);
-      g.setAttribute('transform', `translate(0 ${p * 40})`);
-    });
-    const pm = inOut(seg(t, 2.0, 3.0));
-    const dy = lerp(0, 627 - MONO_C[1], pm), sc = lerp(1, 1.25, pm);
-    $('oldMono').setAttribute('transform', `translate(${MONO_C[0]} ${MONO_C[1] + dy}) scale(${sc}) translate(${-MONO_C[0]} ${-MONO_C[1]})`);
+    $('oldMono').setAttribute('transform', '');
+    oldLetters.forEach(g => { g.setAttribute('opacity', 1 - seg(t, 2.1, 2.9)); g.setAttribute('transform', ''); });
   }
 
   // ---- SCENE 2 : le logo se fend, la lumière passe ----
@@ -514,7 +508,7 @@ function render(t) {
     $('s2Cam').setAttribute('transform', `translate(960 540) scale(${Z}) translate(-960 -540)`);
     const sep = inQ(seg(u, .7, 2.6));
     const shake = u > .35 && u < .75 ? Math.sin(u * 90) * 2.2 * (1 - seg(u, .6, .75)) : 0;
-    const back = seg(u, .75, 1.5);            // pieces become backlit silhouettes
+    const back = seg(u, .75, 1.5);
     const col = Math.round(lerp(255, 24, back));
     pieceEls.forEach((pe, i) => {
       const pc = PIECES[i];
@@ -522,289 +516,192 @@ function render(t) {
       pe.outer.setAttribute('transform', `translate(960 540) translate(${dx} ${sep * 40}) scale(1.09) translate(${-MONO_C[0]} ${-MONO_C[1]}) translate(${pc.c[0]} ${pc.c[1]}) rotate(${rot}) translate(${-pc.c[0]} ${-pc.c[1]})`);
       pe.u.setAttribute('fill', `rgb(${col},${col},${Math.round(lerp(255, 30, back))})`);
     });
-    // the crack glows first
     const cp = seg(u, .3, .7);
     const toC = (x, y) => [960 + 1.09 * (x - MONO_C[0]), 540 + 1.09 * (y - MONO_C[1])];
     const a = toC(522, 630), b = toC(565, 712);
     $('crack').setAttribute('points', `${a[0]},${a[1]} ${lerp(a[0], b[0], cp)},${lerp(a[1], b[1], cp)}`);
     $('crack').setAttribute('opacity', cp * (1 - seg(u, .9, 1.2)));
-    // light grows between the pieces
-    const lg = seg(u, .55, 2.7);
+    const lg = seg(u, .55, 2.7), gx = 960 + 1.09 * (545 - MONO_C[0]);
     $('glow').setAttribute('rx', 40 + inQ(lg) * 1500); $('glow').setAttribute('ry', 160 + inQ(lg) * 1000);
-    $('glow').setAttribute('cx', 960 + 1.09 * (545 - MONO_C[0])); $('glow').setAttribute('cy', 540 + 1.09 * (670 - MONO_C[1]));
+    $('glow').setAttribute('cx', gx); $('glow').setAttribute('cy', 540 + 1.09 * (670 - MONO_C[1]));
     $('glow').setAttribute('opacity', seg(u, .55, 1.0));
     const bw = sep * 2000 + seg(u, .6, 1.2) * 40;
-    $('beam').setAttribute('x', 960 + 1.09 * (545 - MONO_C[0]) - bw / 2); $('beam').setAttribute('width', bw);
+    $('beam').setAttribute('x', gx - bw / 2); $('beam').setAttribute('width', bw);
     $('beam').setAttribute('opacity', seg(u, .6, 1.2) * .85);
-    // sparks fly out of the gap
     for (const s of sparks) {
       const f = u - s.t0;
       if (f < 0 || f > s.life) { s.l.setAttribute('opacity', 0); continue; }
-      const x = 960 + 1.09 * (545 - MONO_C[0]) + s.vx * f, y = s.y + s.vy * f;
-      s.l.setAttribute('x1', x); s.l.setAttribute('y1', y);
-      s.l.setAttribute('x2', x - s.vx * .035); s.l.setAttribute('y2', y - s.vy * .035);
-      s.l.setAttribute('stroke-width', s.w);
-      s.l.setAttribute('opacity', (1 - f / s.life) * .9);
+      const x = gx + s.vx * f, y = s.y + s.vy * f;
+      s.l.setAttribute('x1', x); s.l.setAttribute('y1', y); s.l.setAttribute('x2', x - s.vx * .035); s.l.setAttribute('y2', y - s.vy * .035);
+      s.l.setAttribute('stroke-width', s.w); s.l.setAttribute('opacity', (1 - f / s.life) * .9);
     }
     $('whiteout').setAttribute('opacity', inQ(seg(u, 2.05, 2.8)));
   }
 
-  // ---- SCENE 3 : dessin au crayon ----
+  // ---- SCENE 3 : croquis au crayon du nouveau logo ----
   if (t >= T3 && t < T4) {
     const u = t - T3;
     $('s3white').setAttribute('opacity', 1 - outC(seg(u, 0, .55)));
-    const z = lerp(1.0, 1.09, inOut(seg(u, 0, T4 - T3)));
+    const z = lerp(1.0, 1.1, inOut(seg(u, 0, T4 - T3)));
     const drift = lerp(14, -14, inOut(seg(u, 0, T4 - T3)));
     const S = SK.S;
     $('sketchCam').setAttribute('transform', `translate(${960 + drift} 540) scale(${z}) translate(${-SK.cx * S} ${-SK.cy * S}) scale(${S})`);
     const toC = (x, y) => [960 + drift + z * S * (x - SK.cx), 540 + z * S * (y - SK.cy)];
-    let tip = null, lift = 1, prevEnd = null;
+    let tip = null, lift = 1;
     for (let i = 0; i < strokeList.length; i++) {
       const s = strokeList[i];
       const p = seg(u, s.t0, s.t1);
       if (s.hatch) {
         const w = 520 * p;
         $('hatchRect').setAttribute('width', w);
-        if (u >= s.t0 && u <= s.t1) {
-          tip = toC(370 + w, 300 + (.5 + .5 * Math.sin(p * Math.PI * 2 * 16)) * 450); lift = 0;
-        }
-        if (u > s.t1) prevEnd = toC(890, 700);
+        if (u >= s.t0 && u <= s.t1) { tip = toC(370 + w, 300 + (.5 + .5 * Math.sin(p * Math.PI * 2 * 18)) * 450); lift = 0; }
         continue;
       }
       s.p.setAttribute('stroke-dashoffset', s.len * (1 - p));
       if (s.g) s.g.setAttribute('stroke-dashoffset', s.len * (1 - clamp(p * 1.04 - .04)));
       if (u >= s.t0 && u <= s.t1) { const q = s.p.getPointAtLength(s.len * p); tip = toC(q.x, q.y); lift = 0; }
-      // travelling between strokes
       if (!tip && i + 1 < strokeList.length && u > s.t1 && u < strokeList[i + 1].t0) {
         const nx = strokeList[i + 1];
         const e = s.p.getPointAtLength(s.len);
-        let st;
-        if (nx.hatch) st = { x: 370, y: 300 }; else st = nx.p.getPointAtLength(0);
+        const st = nx.hatch ? { x: 370, y: 300 } : nx.p.getPointAtLength(0);
         const k = inOut(seg(u, s.t1, nx.t0));
         const A = toC(e.x, e.y), B = toC(st.x, st.y);
-        tip = [lerp(A[0], B[0], k), lerp(A[1], B[1], k)];
-        lift = Math.sin(k * Math.PI);
+        tip = [lerp(A[0], B[0], k), lerp(A[1], B[1], k)]; lift = Math.sin(k * Math.PI);
       }
     }
     if (!tip) {
       if (u < strokeList[0].t0) { const B = toC(300, 293); const k = outC(seg(u, 0, strokeList[0].t0)); tip = [lerp(B[0] + 500, B[0], k), lerp(B[1] + 600, B[1], k)]; lift = 1 - k; }
-      else { const last = strokeList[strokeList.length - 1]; const e = last.p.getPointAtLength(last.len); const A = toC(e.x, e.y); const k = inC(seg(u, SKETCH_END, SKETCH_END + .5)); tip = [A[0] + k * 700, A[1] + k * 500]; lift = 1; }
+      else { const A = toC(890, 760); const k = inC(seg(u, SKETCH_END, SKETCH_END + .5)); tip = [A[0] + k * 700, A[1] + k * 500]; lift = 1; }
     }
-    const wob = Math.sin(u * 9) * 1.6 + Math.sin(u * 23) * .6;
-    const L = lift;
-    const pt = `translate(${tip[0] - L * 6} ${tip[1] - L * 16}) rotate(${-36 + wob}) scale(${1.45 + L * .07})`;
-    $('pencil').setAttribute('transform', pt);
-    $('pencil').querySelector('.pbody').setAttribute('transform', '');
+    const wob = Math.sin(u * 9) * 1.6 + Math.sin(u * 23) * .6, L = lift;
+    $('pencil').setAttribute('transform', `translate(${tip[0] - L * 6} ${tip[1] - L * 16}) rotate(${-36 + wob}) scale(${1.45 + L * .07})`);
     $('pencilShadow').setAttribute('transform', `translate(${tip[0] + 10 + L * 34} ${tip[1] + 14 + L * 30}) rotate(${-33 + wob}) scale(1.45)`);
     $('pencilShadowBlur').setAttribute('stdDeviation', 3 + L * 7);
     $('pencilShadow').setAttribute('opacity', .3 - L * .1);
   }
 
-  // ---- SCENE 4 : gros plans, traits rouges + curseur ----
+  // ---- SCENE 4 : gros plans sur le vrai logo, on ajuste les points ----
   if (t >= T4 && t < T5) {
-    for (const b of bokeh) {
-      b.c.setAttribute('cx', b.x + Math.sin(t * .7 + b.r) * 20); b.c.setAttribute('cy', (b.y + b.sp * t) % 1180 - 50);
-      b.c.setAttribute('r', b.r); b.c.setAttribute('opacity', b.op);
+    const i = Math.min(2, Math.floor((t - T4) / CU));
+    const v = t - T4 - i * CU;
+    const c = CUS[i];
+    const drag = seg(v, .85, 1.6);
+    const snapP = drag < .82 ? inOut(drag / .82) * .9 : lerp(.9, 1, outC((drag - .82) / .18));
+    const off = [c.D[0] * (1 - snapP), c.D[1] * (1 - snapP)];
+    const shape = moved(c.k, off);
+    const d = buildD(shape);
+    $('cuPath').setAttribute('d', d);
+    const Zc = lerp(c.zoom[0], c.zoom[1], inOut(seg(v, 0, CU)));
+    const cx = c.P[0] + lerp(-25, 25, inOut(seg(v, 0, CU))), cy = c.P[1] + c.dy;
+    $('cuCam').setAttribute('transform', `translate(960 540) scale(${Zc}) translate(${-cx} ${-cy})`);
+    const map = (x, y) => [960 + Zc * (x - cx), 540 + Zc * (y - cy)];
+    const W = 1000 / Zc, H = 600 / Zc;
+    const n = shape.segs.length, items = [];
+    shape.segs.forEach((g, k) => {
+      const a = g.p;
+      if (Math.abs(a[0] - cx) > W || Math.abs(a[1] - cy) > H) return;
+      const h = [];
+      if (g.t === 'C') h.push(g.c2);
+      const nx = shape.segs[(k + 1) % n]; if (nx.t === 'C') h.push(nx.c1);
+      items.push({ a, h, sel: k === c.k && v > .8, k });
+    });
+    items.sort((A, B) => (A.a[0] - B.a[0]));
+    const ap = seg(v, .05, .6) * (1 - seg(v, 1.85, 2.0));
+    const node = shape.segs[c.k].p;
+    drawEditor($('cuHandles'), {
+      outline: d, ap, items, inv: 1 / Zc,
+      tip: { x: node[0] + 30 / Zc, y: node[1] + 40 / Zc, text: `X ${Math.round(node[0])}  Y ${Math.round(node[1])}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.6, 1.75)) }
+    });
+    // smart guide when the point snaps into place
+    const gp = seg(drag, .7, .95) * (1 - seg(v, 1.75, 1.95));
+    const gg = $('cuGuide'); gg.innerHTML = '';
+    if (gp > 0) {
+      const yG = c.P[1];
+      el('line', { x1: cx - W * 1.2, y1: yG, x2: cx + W * 1.2, y2: yG, stroke: RED, 'stroke-width': 1.4 / Zc, 'stroke-dasharray': `${8 / Zc} ${6 / Zc}`, opacity: gp }, gg);
+      const pw = 70 / Zc, ph = 24 / Zc;
+      const lg = el('g', { opacity: gp }, gg);
+      el('rect', { x: node[0] - pw / 2, y: yG - ph - 34 / Zc, width: pw, height: ph, rx: 4 / Zc, fill: RED }, lg);
+      const tx = el('text', { x: node[0], y: yG - 34 / Zc - ph * .3, 'text-anchor': 'middle', fill: '#fff', 'font-size': 14 / Zc, 'font-weight': 600, 'font-family': 'Inter, system-ui, sans-serif' }, lg);
+      tx.textContent = c.label;
+      if (drag > .82 && drag < 1) el('circle', { cx: node[0], cy: node[1], r: (8 + 26 * (drag - .82) / .18) / Zc, fill: 'none', stroke: RED, 'stroke-width': 2 / Zc, opacity: 1 - (drag - .82) / .18 }, gg);
     }
-    const A = T4, B = T4 + CU, C = T4 + 2 * CU;
-    show('cu1', t < B); show('cu2', t >= B && t < C); show('cu3', t >= C);
-    if (t < B) {
-      const v = t - A;
-      const ap = seg(v, .05, .6) * (1 - seg(v, 1.85, 2.0));
-      const drag = inOut(seg(v, .85, 1.65));
-      const r = lerp(0, 300, drag), k = .5523;
-      const x0 = 520, y0 = 330, x1 = 1700;
-      const d = `M${x0},1200 L${x0},${y0 + r} C${x0},${y0 + r - r * k} ${x0 + r - r * k},${y0} ${x0 + r},${y0} L${x1},${y0} L${x1},1200 Z`;
-      $('cu1Shape').setAttribute('d', d);
-      const cam = lerp(0, -110, inOut(seg(v, 0, CU)));
-      const map = (x, y) => [x + cam, y + cam * .4];
-      $('cu1Cam').setAttribute('transform', `translate(${cam} ${cam * .4})`);
-      const grab = [x0, y0 + r];
-      drawEditor($('cu1Handles'), {
-        outline: d, ap,
-        items: [{ a: [x0, 1100], h: [] }, { a: grab, h: r > 2 ? [[x0, y0 + r - r * k]] : [], sel: v > .8 }, { a: [x0 + r, y0], h: r > 2 ? [[x0 + r - r * k, y0]] : [] }, { a: [x1, y0], h: [] }],
-        tip: { x: grab[0] + 34, y: grab[1] + 40, text: `Rayon ${Math.round(r / 3)}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.75, 1.9)) }
-      });
-      const [gx, gy] = map(...grab);
-      const c = v < .8 ? arc(inOut(seg(v, .3, .8)), [1500, 1020], [gx, gy]) : (v < 1.7 ? [gx, gy] : arc(inOut(seg(v, 1.7, 2.0)), [gx, gy], [gx + 160, gy + 120]));
-      setCursor(c[0], c[1], seg(v, .25, .4), v > .8 && v < 1.7 ? 1 : 0);
-    } else if (t < C) {
-      const v = t - B;
-      const ap = seg(v, .05, .6) * (1 - seg(v, 1.85, 2.0));
-      const p = inOut(seg(v, .85, 1.65));
-      const drop = [lerp(0, 120, outC(seg(v, .95, 1.7))), lerp(0, 75, p), lerp(0, 105, outC(seg(v, 1.0, 1.75)))];
-      const top = 400, L = 470, Rr = 1450, bot = 590;
-      const d = `M${L},${bot} C${L - 60},${bot - 40} ${L - 40},${top + 10} ${L + 120},${top - 10}
-        C${L + 330},${top - 70} ${Rr - 330},${top - 70} ${Rr - 120},${top - 10}
-        C${Rr + 40},${top + 10} ${Rr + 60},${bot - 40} ${Rr},${bot}
-        C${Rr - 60},${bot + 30} ${Rr - 110},${bot + drop[2] * .2} ${Rr - 150},${bot + drop[2]}
-        C${Rr - 185},${bot + drop[2] * 1.25} ${Rr - 250},${bot + drop[2] * 1.2} ${Rr - 260},${bot + 5}
-        C${Rr - 300},${bot + drop[1] * .3} ${Rr - 380},${bot + drop[1]} ${960},${bot + drop[1]}
-        C${960 - 120},${bot + drop[1]} ${L + 300},${bot + drop[0] * .3} ${L + 260},${bot + 5}
-        C${L + 250},${bot + drop[0] * 1.2} ${L + 185},${bot + drop[0] * 1.25} ${L + 150},${bot + drop[0]}
-        C${L + 110},${bot + drop[0] * .2} ${L + 60},${bot + 30} ${L},${bot} Z`;
-      $('cu2Snow').setAttribute('d', d);
-      const z = lerp(1.0, 1.1, inOut(seg(v, 0, CU)));
-      const map = (x, y) => [960 + z * (x - 960), 540 + z * (y - 560)];
-      $('cu2Cam').setAttribute('transform', `translate(960 540) scale(${z}) translate(-960 -560)`);
-      const grab = [960, bot + drop[1]];
-      drawEditor($('cu2Handles'), {
-        outline: d, ap, inv: 1 / z,
-        items: [{ a: [L + 120, top - 10], h: [] }, { a: [L + 150, bot + drop[0]], h: [[L + 110, bot + drop[0] * .2 + 10], [L + 185, bot + drop[0] * 1.25]] }, { a: grab, h: [[840, grab[1]], [1080, grab[1]]], sel: v > .8 }, { a: [Rr - 150, bot + drop[2]], h: [[Rr - 110, bot + drop[2] * .2 + 10], [Rr - 185, bot + drop[2] * 1.25]] }, { a: [Rr - 120, top - 10], h: [] }],
-        tip: { x: grab[0] + 34 / z, y: grab[1] + 42 / z, text: `Y +${Math.round(drop[1])}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.75, 1.9)) }
-      });
-      const [gx, gy] = map(...grab);
-      const c = v < .8 ? arc(inOut(seg(v, .3, .8)), [1550, 1000], [gx, gy]) : (v < 1.7 ? [gx, gy] : arc(inOut(seg(v, 1.7, 2.0)), [gx, gy], [gx + 180, gy + 140]));
-      setCursor(c[0], c[1], seg(v, .25, .4), v > .8 && v < 1.7 ? 1 : 0);
-    } else {
-      const v = t - C;
-      const ap = seg(v, .05, .6) * (1 - seg(v, 1.6, 1.75));
-      const p = inOut(seg(v, .85, 1.6));
-      const settle = v > 1.6 ? Math.sin(seg(v, 1.6, 2.0) * Math.PI * 2) * 14 * (1 - seg(v, 1.6, 2.0)) : 0;
-      const tip = [lerp(860, 1430, p), lerp(-40, 560, p) + settle];
-      const c1 = [lerp(560, 760, p), lerp(250, 60, p)], c2 = [lerp(760, 1300, p), 120];
-      const c3 = [lerp(1000, 1400, p), lerp(150, 300, p)], c4 = [lerp(1200, 1340, p), lerp(500, 560, p)];
-      const d = `M340,800 C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${tip[0]},${tip[1]} C${c3[0]},${c3[1]} ${c4[0]},${c4[1]} 1380,800 Z`;
-      $('cu3Hat').setAttribute('d', d);
-      const pp = outBack(seg(v, 1.6, 1.95));
-      $('cu3Pom').setAttribute('cx', tip[0]); $('cu3Pom').setAttribute('cy', tip[1]); $('cu3Pom').setAttribute('r', pp * 95);
-      const z = lerp(.92, 1.02, inOut(seg(v, 0, CU)));
-      const map = (x, y) => [960 + z * (x - 930), 560 + z * (y - 520)];
-      $('cu3Cam').setAttribute('transform', `translate(960 560) scale(${z}) translate(-930 -520)`);
-      drawEditor($('cu3Handles'), {
-        outline: d, ap, inv: 1 / z,
-        items: [{ a: [340, 800], h: [c1] }, { a: tip, h: [c2, c3], sel: v > .8 }, { a: [1380, 800], h: [c4] }],
-        tip: { x: tip[0] + 34 / z, y: tip[1] + 44 / z, text: `X ${Math.round(tip[0])}  Y ${Math.round(tip[1])}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.55, 1.7)) }
-      });
-      const [gx, gy] = map(...tip);
-      const cc = v < .8 ? arc(inOut(seg(v, .3, .8)), [1600, 1000], [gx, gy]) : (v < 1.6 ? [gx, gy] : arc(inOut(seg(v, 1.6, 2.0)), [gx, gy], [gx + 200, gy + 260]));
-      setCursor(cc[0], cc[1], seg(v, .25, .4) * (1 - seg(v, 1.8, 2.0)), v > .8 && v < 1.6 ? 1 : 0);
-    }
+    const [gx, gy] = map(...node);
+    const cur = v < .8 ? arc(inOut(seg(v, .3, .8)), [1550, 1020], [gx, gy]) : (v < 1.62 ? [gx, gy] : arc(inOut(seg(v, 1.62, 2.0)), [gx, gy], [gx + 180, gy + 150]));
+    setCursor(cur[0], cur[1], seg(v, .25, .4) * (1 - seg(v, 1.85, 2.0)), v > .8 && v < 1.62 ? 1 : 0);
   }
 
-  // ---- SCENE 5 : assemblage, retrait du texte, phrase finale ----
+  // ---- SCENE 5 : nouveau logo, on retire le texte, puis la version Noël ----
   if (t >= T5) {
-    const u = t - T5;
+    const u = t - T5, x = u - XM;   // x = time inside the Christmas part
+    // background turns to a snowy night
+    $('s5night').setAttribute('opacity', inOut(seg(u, 10.3, 11.6)));
+    const snowOn = seg(u, 10.1, 11.4);
     for (const f of flakes) {
       const y = ((f.y0 + f.sp * t) % 1200) - 60;
-      f.c.setAttribute('cx', f.x + Math.sin(t * 1.1 + f.ph) * f.amp);
-      f.c.setAttribute('cy', y); f.c.setAttribute('r', f.r);
-      f.c.setAttribute('opacity', f.op * seg(u, 0, 1));
-    }
-    $('logoFrame').setAttribute('transform', `translate(${XX} ${XY}) scale(${XS})`);
-
-    // text geometry (canvas coords inside finalCam)
-    const TS = .62, tx = 960 - 630 * TS, ty = XY + XW + 22 - 828 * TS;
-    $('newText').setAttribute('transform', `translate(${tx} ${ty}) scale(${TS})`);
-    const box = [tx + 265 * TS - 22, ty + 828 * TS - 18, (995 - 265) * TS + 44, (1001 - 828) * TS + 36];
-    const Tc = [box[0] + box[2] / 2 + 40, box[1] + box[3] / 2];
-
-    // camera: zoom on the text while it gets deleted
-    const zp = inOut(seg(u, 6.0, 6.9)) * (1 - inOut(seg(u, 9.05, 10.05)));
-    const Z = lerp(1, 1.85, zp), fx = lerp(960, Tc[0], zp), fy = lerp(540, Tc[1], zp);
-    $('finalCam').setAttribute('transform', `translate(960 540) scale(${Z}) translate(${-fx} ${-fy})`);
-    const toS = (x, y) => [960 + Z * (x - fx), 540 + Z * (y - fy)];
-
-    // logo recentres (a bit higher, to leave room for the tagline)
-    const pc = inOut(seg(u, 9.1, 10.3));
-    const LC = XY + 616 * XS;
-    $('logoMove').setAttribute('transform', `translate(960 ${lerp(LC, 462, pc)}) scale(${lerp(1, 1.12, pc)}) translate(-960 ${-LC})`);
-
-    // flat monogram
-    const pIn = outC(seg(u, 0, .6));
-    const sc = lerp(.86, 1, pIn) * F2X.s;
-    const cx = MONO_C[0] * F2X.s + F2X.tx, cy = MONO_C[1] * F2X.s + F2X.ty;
-    $('flatMono').setAttribute('transform', `translate(${cx} ${cy}) scale(${sc}) translate(${-MONO_C[0]} ${-MONO_C[1]})`);
-    $('flatMono').setAttribute('opacity', pIn * (1 - seg(u, 1.4, 1.75)));
-
-    // frost wipe
-    const pw = inOut(seg(u, .55, 1.7));
-    const my = lerp(60, 1300, pw);
-    $('wipeSolid').setAttribute('y', my - 1400); $('wipeSolid').setAttribute('height', 1400);
-    $('wipeEdge').setAttribute('y', my); $('wipeEdge').setAttribute('height', 160);
-    $('baseWrap').style.display = u > .55 ? '' : 'none';
-    $('frost').setAttribute('y', my + 45); $('frost').setAttribute('opacity', (pw > 0 && pw < 1) ? .9 : 0);
-
-    // garland + bow
-    const pg = outExpo(seg(u, 1.45, 2.35));
-    const half = pg * 650;
-    $('garClipRect').setAttribute('x', 627 - half); $('garClipRect').setAttribute('width', half * 2);
-    $('garWrap').setAttribute('transform', `translate(0 ${lerp(30, 0, pg)})`);
-    $('garWrap').style.display = u > 1.45 ? '' : 'none';
-    const pb = seg(u, 1.8, 2.3);
-    const bp = [597, 1060];
-    $('bowWrap').setAttribute('transform', `translate(${bp[0]} ${bp[1]}) rotate(${lerp(-14, 0, outC(pb))}) scale(${pb <= 0 ? 0 : outBack(pb)}) translate(${-bp[0]} ${-bp[1]})`);
-    $('bowWrap').style.display = pb > 0 ? '' : 'none';
-
-    // hat falls with motion blur, lands, squashes, puff of snow
-    const pf = seg(u, 2.6, 3.15);
-    const hy = lerp(-900, 0, inQ(pf)), rot = lerp(-24, 0, outC(pf));
-    const sq = seg(u, 3.15, 3.65);
-    const squash = 1 - .1 * Math.sin(sq * Math.PI) * (1 - sq);
-    const pivot = [800, 470];
-    $('hatWrap').setAttribute('transform', `translate(0 ${hy}) translate(${pivot[0]} ${pivot[1]}) rotate(${rot}) scale(${2 - squash} ${squash}) translate(${-pivot[0]} ${-pivot[1]})`);
-    $('hatWrap').style.display = u > 2.6 ? '' : 'none';
-    const blur = pf > 0 && pf < 1 ? 4 + 26 * pf : 0;
-    $('hatBlur').setAttribute('stdDeviation', `0 ${blur}`);
-    if (blur > 0) $('hatWrap').setAttribute('filter', 'url(#hatBlurF)'); else $('hatWrap').removeAttribute('filter');
-    const pt = u - 3.15;
-    for (const p of puff) {
-      if (pt < 0 || pt > 1.2) { p.c.setAttribute('opacity', 0); continue; }
-      p.c.setAttribute('cx', p.x + p.vx * pt * .9); p.c.setAttribute('cy', p.y + p.vy * pt + 420 * pt * pt);
-      p.c.setAttribute('r', p.r * (1 + pt * .8)); p.c.setAttribute('opacity', .85 * (1 - pt / 1.2));
+      f.c.setAttribute('cx', f.x + Math.sin(t * 1.1 + f.ph) * f.amp); f.c.setAttribute('cy', y); f.c.setAttribute('r', f.r);
+      f.c.setAttribute('opacity', f.op * snowOn);
     }
 
-    // selection boxes
-    const inv = 1 / XS;
-    const sHat = seg(u, 3.2, 3.65) * (1 - seg(u, 3.95, 4.2));
-    const sGar = seg(u, 2.2, 2.6) * (1 - seg(u, 2.85, 3.05));
-    if (sHat > 0) drawSel($('selFrame'), [515, 70, 725, 600], sHat, inv, 'Bonnet');
-    else if (sGar > 0) drawSel($('selFrame'), [38, 885, 1182, 362], sGar, inv, 'Guirlande');
-    else drawSel($('selFrame'), [0, 0, 0, 0], 0);
+    // logo layout: old composition -> monogram alone, centred -> Christmas recentring
+    const pc = inOut(seg(u, 5.7, 6.9));
+    const pX = inOut(seg(x, 3.7, 4.7));
+    const s = lerp(OLD_S, 1.0, pc);
+    const lcx = lerp(OLD_MC[0], 960, pc) - 40 * pX, lcy = lerp(OLD_MC[1], 450, pc) + 8 * pX;
+    const pin = outC(seg(u, 0, .8));
+    const sIn = s * lerp(.94, 1, pin);
+    $('nlLogo').setAttribute('transform', `translate(${lcx} ${lcy}) scale(${sIn}) translate(${-MONO_C[0]} ${-MONO_C[1]})`);
+    const logoMap = (X, Y) => [lcx + sIn * (X - MONO_C[0]), lcy + sIn * (Y - MONO_C[1])];
+    $('nlMono').setAttribute('opacity', pin * (1 - seg(x, .8, 1.1)));
+    const ps1 = inOut(seg(u, 1.4, 2.4));
+    $('monoShine').setAttribute('x', lerp(-500, 1300, ps1));
+    $('monoShine').style.display = (ps1 > 0 && ps1 < 1) ? '' : 'none';
 
-    $('imgFinal').setAttribute('opacity', seg(u, 3.95, 4.25));
-    const ps = inOut(seg(u, 4.5, 5.5));
-    $('shine').setAttribute('x', lerp(-700, 1600, ps));
-    $('shine').style.display = (ps > 0 && ps < 1) ? '' : 'none';
+    // camera zoom on the text
+    const tc = logoMap(630, 915);
+    const zp = inOut(seg(u, 2.6, 3.5)) * (1 - inOut(seg(u, 5.5, 6.5)));
+    const Z = lerp(1, 1.9, zp), fx = lerp(960, tc[0], zp), fy = lerp(540, tc[1], zp);
+    $('nlCam').setAttribute('transform', `translate(960 540) scale(${Z}) translate(${-fx} ${-fy})`);
+    const toS = (X, Y) => { const q = logoMap(X, Y); return [960 + Z * (q[0] - fx), 540 + Z * (q[1] - fy)]; };
 
-    // text arrives, gets selected (zoomed in) and deleted
-    const DEL = 8.3;
+    // text letters: arrive, get deleted, turn into falling flakes
+    const DEL = 4.95;
+    const lm0 = (X, Y) => [OLD_MC[0] + OLD_S * (X - MONO_C[0]), OLD_MC[1] + OLD_S * (Y - MONO_C[1])];
     $('letterSnow').innerHTML = '';
     newLetters.forEach((g, i) => {
-      const st = 4.6 + i * .06;
-      const p = outC(seg(u, st, st + .55));
+      const st = .35 + i * .07;
+      const p = outC(seg(u, st, st + .6));
       const dst = DEL + i * .05;
       const q = seg(u, dst, dst + .3);
       const bb = letterBoxes[i];
-      const lcx = bb.x + bb.width / 2, lcy = bb.y + bb.height / 2;
+      const ccx = bb.x + bb.width / 2, ccy = bb.y + bb.height / 2;
       g.setAttribute('opacity', p * (1 - q));
-      g.setAttribute('transform', `translate(0 ${lerp(40, 0, p)}) translate(${lcx} ${lcy}) scale(${1 - inC(q)}) translate(${-lcx} ${-lcy})`);
+      g.setAttribute('transform', `translate(0 ${lerp(50, 0, p)}) translate(${ccx} ${ccy}) scale(${1 - inC(q)}) translate(${-ccx} ${-ccy})`);
       const f = u - dst - .2;
       if (f > 0 && f < 3) {
-        const X = tx + lcx * TS + Math.sin(f * 2.4 + i) * 16 * Math.min(f * 2, 1);
-        const Y = ty + lcy * TS + 110 * f * f + 24 * f;
-        el('circle', { cx: X, cy: Y, r: lerp(.8, 4.2, outBack(clamp(f / .25))), fill: '#fff', opacity: 1 - seg(f, 1.4, 2.4) }, $('letterSnow'));
+        const P0 = lm0(ccx, ccy);
+        el('circle', { cx: P0[0] + Math.sin(f * 2.4 + i) * 16 * Math.min(f * 2, 1), cy: P0[1] + 110 * f * f + 24 * f, r: lerp(.8, 4, outBack(clamp(f / .25))), fill: '#fff', opacity: 1 - seg(f, 1.3, 2.3) }, $('letterSnow'));
       }
     });
-    const start = [box[0] - 8, box[1] - 8], end = [box[0] + box[2] + 8, box[1] + box[3] + 8];
+    // cursor marquee -> selection -> Suppr
+    const box = [265 - 30, 828 - 26, 730 + 60, 173 + 52];      // flat coords
+    const start = [box[0] - 10, box[1] - 10], end = [box[0] + box[2] + 10, box[1] + box[3] + 10];
     let cur;
-    if (u < 7.2) cur = arc(inOut(seg(u, 6.55, 7.15)), [box[0] + box[2] + 260, box[1] + 260], start, -.2);
-    else if (u < 7.8) cur = [lerp(start[0], end[0], inOut(seg(u, 7.2, 7.75))), lerp(start[1], end[1], inOut(seg(u, 7.2, 7.75)))];
-    else cur = arc(inOut(seg(u, 8.45, 9.0)), end, [end[0] + 200, end[1] + 120]);
-    const curOp = seg(u, 6.55, 6.75) * (1 - seg(u, 8.7, 9.0));
-    if (u > 6.5 && u < 9.1) { const sc2 = toS(cur[0], cur[1]); setCursor(sc2[0], sc2[1], curOp, (u > 7.15 && u < 7.8) ? 1 : 0); }
+    if (u < 3.85) cur = arc(inOut(seg(u, 3.2, 3.8)), [end[0] + 320, box[1] + 330], start, -.2);
+    else if (u < 4.45) cur = [lerp(start[0], end[0], inOut(seg(u, 3.85, 4.4))), lerp(start[1], end[1], inOut(seg(u, 3.85, 4.4)))];
+    else cur = arc(inOut(seg(u, 5.1, 5.6)), end, [end[0] + 260, end[1] + 160]);
+    if (u > 3.15 && u < 5.7) { const sc2 = toS(cur[0], cur[1]); setCursor(sc2[0], sc2[1], seg(u, 3.2, 3.4) * (1 - seg(u, 5.35, 5.6)), (u > 3.8 && u < 4.45) ? 1 : 0); }
+    const inv = 1 / (sIn * Z);
     const ts = $('textSel'); ts.innerHTML = '';
-    if (u > 7.2 && u < 7.8) {
-      const x = Math.min(start[0], cur[0]), y = Math.min(start[1], cur[1]);
-      el('rect', { x, y, width: Math.abs(cur[0] - start[0]), height: Math.abs(cur[1] - start[1]), fill: RED, 'fill-opacity': .08, stroke: RED, 'stroke-width': 1.3 / Z, 'stroke-dasharray': `${6 / Z} ${4 / Z}` }, ts);
+    if (u > 3.85 && u < 4.45) {
+      const x0 = Math.min(start[0], cur[0]), y0 = Math.min(start[1], cur[1]);
+      el('rect', { x: x0, y: y0, width: Math.abs(cur[0] - start[0]), height: Math.abs(cur[1] - start[1]), fill: RED, 'fill-opacity': .08, stroke: RED, 'stroke-width': 1.3 * inv, 'stroke-dasharray': `${6 * inv} ${4 * inv}` }, ts);
     }
-    const pSel = seg(u, 7.78, 8.1) * (1 - seg(u, DEL - .05, DEL + .1));
-    if (pSel > 0) { const g = el('g', {}, ts); drawSel(g, box, pSel, 1 / Z, 'United Games'); }
-    const kp = seg(u, 7.95, 8.1) * (1 - seg(u, DEL + .15, DEL + .45));
+    const pSel = seg(u, 4.43, 4.75) * (1 - seg(u, DEL - .05, DEL + .1));
+    if (pSel > 0) drawSel(el('g', {}, ts), box, pSel, inv, 'United Games');
+    const kp = seg(u, 4.6, 4.75) * (1 - seg(u, DEL + .15, DEL + .45));
     if (kp > 0) {
-      const kx = box[0] + box[2] + 22 / Z, ky = box[1] + box[3] / 2 - 22 / Z;
       const press = u > DEL - .12 && u < DEL + .08 ? .9 : 1;
-      const g = el('g', { opacity: kp, transform: `translate(${kx} ${ky}) scale(${press / Z})` }, ts);
+      const g = el('g', { opacity: kp, transform: `translate(${box[0] + box[2] + 24 * inv} ${box[1] + box[3] / 2 - 22 * inv}) scale(${press * inv})` }, ts);
       el('rect', { x: 2, y: 4, width: 84, height: 46, rx: 8, fill: '#000', opacity: .3, filter: 'url(#soft2)' }, g);
       el('rect', { x: 0, y: 0, width: 84, height: 44, rx: 8, fill: '#fafafa', stroke: '#c9c9cf', 'stroke-width': 2 }, g);
       el('rect', { x: 0, y: 38, width: 84, height: 6, rx: 3, fill: '#c9c9cf' }, g);
@@ -812,14 +709,51 @@ function render(t) {
       tt.textContent = 'Suppr';
     }
 
-    // tagline
-    if (!tagLayout) layoutTagline();
-    tagWords.forEach((w, i) => {
-      const st = 10.35 + i * .16 + (i >= 2 ? .25 : 0);
-      const p = outC(seg(u, st, st + .6));
-      w.setAttribute('x', tagLayout[i]); w.setAttribute('y', 938 + lerp(26, 0, p));
-      w.setAttribute('opacity', p);
-    });
+    // taglines
+    renderTag(TAG1, u, 7.0, 830, .16, 9.75, 2, .25);
+    renderTag(TAG2, u, 10.2, 840, .2, 11.55, -1, 0, 16);
+    renderTag(TAG3, x, 4.3, 940, .2, null, -1, 0, 20);
+
+    // ---- Christmas part ----
+    show('xmas', x > -0.1);
+    const pw = inOut(seg(x, 0, 1.1));
+    const my = lerp(60, 1300, pw);
+    $('wipeSolid').setAttribute('y', my - 1400); $('wipeSolid').setAttribute('height', 1400);
+    $('wipeEdge').setAttribute('y', my); $('wipeEdge').setAttribute('height', 160);
+    $('baseWrap').style.display = x > 0 ? '' : 'none';
+    $('frost').setAttribute('y', my + 45); $('frost').setAttribute('opacity', (pw > 0 && pw < 1) ? .9 : 0);
+    const pg = outExpo(seg(x, .9, 1.8));
+    const half = pg * 650;
+    $('garClipRect').setAttribute('x', 627 - half); $('garClipRect').setAttribute('width', half * 2);
+    $('garWrap').setAttribute('transform', `translate(0 ${lerp(30, 0, pg)})`);
+    $('garWrap').style.display = x > .9 ? '' : 'none';
+    const pb = seg(x, 1.25, 1.75), bp = [597, 1060];
+    $('bowWrap').setAttribute('transform', `translate(${bp[0]} ${bp[1]}) rotate(${lerp(-14, 0, outC(pb))}) scale(${pb <= 0 ? 0 : outBack(pb)}) translate(${-bp[0]} ${-bp[1]})`);
+    $('bowWrap').style.display = pb > 0 ? '' : 'none';
+    const pf = seg(x, 2.0, 2.55);
+    const hy = lerp(-1100, 0, inQ(pf)), rot = lerp(-24, 0, outC(pf));
+    const sq = seg(x, 2.55, 3.05), squash = 1 - .1 * Math.sin(sq * Math.PI) * (1 - sq), pv = [800, 470];
+    $('hatWrap').setAttribute('transform', `translate(0 ${hy}) translate(${pv[0]} ${pv[1]}) rotate(${rot}) scale(${2 - squash} ${squash}) translate(${-pv[0]} ${-pv[1]})`);
+    $('hatWrap').style.display = x > 2.0 ? '' : 'none';
+    const blur = pf > 0 && pf < 1 ? 4 + 26 * pf : 0;
+    $('hatBlur').setAttribute('stdDeviation', `0 ${blur}`);
+    if (blur > 0) $('hatWrap').setAttribute('filter', 'url(#hatBlurF)'); else $('hatWrap').removeAttribute('filter');
+    const pt = x - 2.55;
+    for (const p of puff) {
+      if (pt < 0 || pt > 1.2) { p.c.setAttribute('opacity', 0); continue; }
+      p.c.setAttribute('cx', p.x + p.vx * pt * .9); p.c.setAttribute('cy', p.y + p.vy * pt + 420 * pt * pt);
+      p.c.setAttribute('r', p.r * (1 + pt * .8)); p.c.setAttribute('opacity', .85 * (1 - pt / 1.2));
+    }
+    const xinv = 1 / (sIn * XS_IN);
+    const sHat = seg(x, 2.6, 3.05) * (1 - seg(x, 3.35, 3.6));
+    const sGar = seg(x, 1.65, 2.0) * (1 - seg(x, 2.25, 2.45));
+    if (sHat > 0) drawSel($('selFrame'), [515, 70, 725, 600], sHat, xinv, 'Bonnet');
+    else if (sGar > 0) drawSel($('selFrame'), [38, 885, 1182, 362], sGar, xinv, 'Guirlande');
+    else drawSel($('selFrame'), [0, 0, 0, 0], 0);
+    $('imgFinal').setAttribute('opacity', seg(x, 3.35, 3.65));
+    const ps = inOut(seg(x, 3.9, 4.9));
+    $('shine').setAttribute('x', lerp(-700, 1600, ps));
+    $('shine').style.display = (ps > 0 && ps < 1) ? '' : 'none';
   }
 
   $('fade').setAttribute('opacity', seg(t, DURATION - .6, DURATION));

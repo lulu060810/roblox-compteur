@@ -132,6 +132,7 @@
     <rect width="1920" height="1080" fill="url(#night)"/>
     <g id="snowBack"></g>
     <g id="finalCam">
+      <g id="logoMove">
       <g id="logoFrame">
         <g id="flatMono"><path id="flatMonoPath" fill="#fff" fill-rule="evenodd"/></g>
         <g id="baseWrap" mask="url(#wipeMask)">
@@ -143,13 +144,22 @@
         <g id="bowWrap"><image href="assets/noel-noeud.png" width="1254" height="1254"/></g>
         <g id="hatWrap"><image href="assets/noel-bonnet.png" width="1254" height="1254"/></g>
         <image id="imgFinal" href="assets/noel-final.png" width="1254" height="1254" opacity="0"/>
+        <g id="selFrame"></g>
         <g mask="url(#shineMask)"><rect id="shine" x="-400" y="-200" width="260" height="1700" fill="url(#shineGrad)" transform="rotate(20)"/></g>
       </g>
+      </g>
       <g id="newText"></g>
+      <g id="textSel"></g>
+      <g id="letterSnow"></g>
     </g>
     <g id="snowFront"></g>
   </g>
 
+  <g id="cursor" opacity="0">
+    <g id="cursorInner">
+      <path d="M0,0 L0,36 L9.5,27.5 L16,42 L22.5,39 L16.2,25 L28,25 Z" fill="#fff" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+  </g>
   <rect id="fade" width="1920" height="1080" fill="#000" opacity="0" pointer-events="none"/>
 </svg>
 </div>
@@ -157,7 +167,7 @@
 
 <script>
 const PATHS = {"mono": {"d": "M656.0,757.5C624.9,752.2 596.7,738.0 571.8,715.0L563.1,707.0L541.2,707.0C508.8,707.0 490.5,703.3 468.7,692.4C424.9,670.5 396.2,632.2 386.3,582.5C384.6,574.1 384.5,564.0 384.5,433.5L384.5,293.5L423.5,293.5L462.5,293.5L462.7,430.0L462.9,566.5L465.4,576.2C471.3,599.4 487.5,621.3 505.6,630.7C513.3,634.7 524.7,638.7 525.6,637.7C525.9,637.4 525.4,634.6 524.6,631.4C519.4,610.8 519.6,580.7 525.1,558.5C537.4,508.7 570.7,467.5 616.0,446.2C628.9,440.1 642.1,435.6 654.0,433.3L663.0,431.6L663.0,362.8L663.0,294.0L665.2,293.8C666.5,293.7 682.5,293.6 700.7,293.6L734.0,293.5L734.0,362.2L734.0,431.0L804.0,431.0C842.5,431.0 874.0,431.3 874.0,431.6C874.0,432.0 872.6,434.6 870.8,437.4C867.9,442.1 848.4,474.2 838.6,490.2L834.5,497.0L766.9,497.0C727.2,497.0 695.0,497.4 689.1,498.0C645.3,502.5 609.0,532.6 597.9,573.5C594.4,586.0 594.7,609.2 598.3,621.5C607.5,652.1 630.1,676.8 658.1,686.6L666.5,689.5L728.2,689.8L790.0,690.1L790.0,659.0L790.0,628.0L731.3,627.8C675.2,627.5 672.5,627.4 672.2,625.7C671.9,624.1 690.0,592.6 702.6,572.8C709.9,561.5 701.1,562.5 788.9,562.8L865.5,563.1L865.8,661.0L866.0,759.0L764.8,758.9C687.3,758.8 661.7,758.5 656.0,757.5Z"}, "letters": {"united": ["M297.0,911.9C284.7,910.6 272.7,902.1 267.7,891.2C265.6,886.8 265.5,884.8 265.2,857.2L264.9,828.0L274.4,828.0L284.0,828.0L284.0,854.5C284.0,884.0 284.2,885.4 290.3,890.7C299.7,898.9 316.1,896.5 322.0,886.0C324.5,881.6 324.5,881.2 324.8,854.7L325.1,827.9L334.3,828.2L343.5,828.5L343.8,852.9C343.9,866.5 343.6,879.8 343.0,882.9C339.2,903.3 321.4,914.5 297.0,911.9Z", "M420.0,870.0L420.0,828.0L428.2,828.0L436.5,828.1L457.4,853.1C469.0,866.8 479.0,878.6 479.7,879.2C480.8,880.0 481.0,875.5 481.0,854.1L481.0,828.0L490.5,828.0L500.0,828.0L500.0,870.0L500.0,912.0L491.8,911.9C483.7,911.9 483.4,911.8 481.0,908.7C476.0,902.3 441.2,861.4 439.6,860.1C438.1,858.9 438.0,860.8 438.0,885.4L438.0,912.0L429.0,912.0L420.0,912.0L420.0,870.0Z", "M576.0,870.0L576.0,828.0L585.5,828.0L595.0,828.0L595.0,870.0L595.0,912.0L585.5,912.0L576.0,912.0L576.0,870.0Z", "M689.4,913.1C689.2,912.9 689.0,897.4 689.0,878.8L689.0,845.0L677.6,845.0C662.3,845.0 663.0,845.4 663.0,835.9L663.0,828.0L698.4,828.0C720.4,828.0 734.1,828.4 734.5,829.0C734.8,829.5 734.8,833.3 734.4,837.5L733.7,845.0L720.9,845.0L708.0,845.0L708.0,878.9L708.0,912.9L698.9,913.2C693.9,913.4 689.6,913.3 689.4,913.1Z", "M796.0,870.0L796.0,828.0L827.0,828.0L858.0,828.0L858.0,836.0L858.0,844.0L836.0,844.0L814.0,844.0L814.0,853.0L814.0,862.0L831.9,862.0L849.7,862.0L850.4,866.6C850.7,869.2 851.0,872.6 851.0,874.1L851.0,877.0L832.5,877.0L814.0,877.0L814.0,886.5L814.0,896.0L836.0,896.0L858.0,896.0L858.0,904.0L858.0,912.0L827.0,912.0L796.0,912.0L796.0,870.0Z", "M920.0,870.0L920.0,828.0L939.3,828.0C960.4,828.0 966.5,829.0 975.2,833.7C981.9,837.3 988.5,844.7 992.3,852.8C995.3,859.1 995.5,860.2 995.5,870.5C995.5,881.0 995.3,881.8 992.1,888.2C988.4,895.6 980.9,903.5 974.4,906.8C965.7,911.2 960.6,912.0 939.8,912.0L920.0,912.0L920.0,870.0ZM964.1,892.8C976.6,887.1 981.7,871.6 975.6,858.4C971.0,848.6 963.9,845.0 949.0,845.0L938.0,845.0L938.0,869.8C938.0,883.5 938.3,895.0 938.6,895.3C939.0,895.7 943.6,895.8 948.9,895.7C956.7,895.5 959.5,894.9 964.1,892.8Z"], "games": ["M424.1,1000.5C419.1,998.9 413.8,994.2 411.5,989.4C409.5,985.2 409.6,975.7 411.6,971.4C416.9,960.2 433.1,955.8 443.6,962.7C446.5,964.6 446.6,966.1 444.0,968.5C442.1,970.2 441.7,970.3 439.2,968.8C431.3,964.2 422.3,966.8 418.8,974.8C416.1,980.8 417.0,985.3 422.0,990.2C425.5,993.7 426.2,994.0 431.3,994.0C436.1,994.0 437.4,993.6 440.3,991.0C442.2,989.3 444.0,987.1 444.3,986.0C444.8,984.2 444.3,984.0 438.4,984.0L432.0,984.0L432.0,980.5L432.0,977.0L442.6,977.0L453.2,977.0L452.8,982.5C451.7,996.0 437.5,1004.9 424.1,1000.5Z", "M514.1,999.8C514.1,999.1 517.8,990.0 522.4,979.5L530.7,960.5L534.7,960.2L538.7,959.9L546.0,977.2C550.0,986.7 553.9,996.0 554.7,997.8L556.0,1001.0L552.0,1001.0C548.4,1001.0 547.9,1000.7 546.0,996.9L543.9,992.8L534.7,993.2L525.5,993.5L523.5,997.2C521.7,1000.6 521.1,1001.0 517.8,1001.0C515.4,1001.0 514.0,1000.5 514.1,999.8ZM541.0,985.3C541.0,983.7 535.6,971.0 535.0,971.0C534.5,971.0 533.5,972.7 532.7,974.8C531.8,976.8 530.4,980.2 529.6,982.2L528.0,986.0L534.5,986.0C538.1,986.0 541.0,985.7 541.0,985.3Z", "M615.0,980.5L615.0,960.0L618.9,960.0L622.9,960.0L629.7,972.0C637.5,985.9 635.9,986.1 645.1,970.2C650.8,960.4 651.2,960.0 654.5,960.0L658.0,960.0L658.0,980.5L658.0,1001.0L654.5,1001.0L651.0,1001.0L650.9,992.8C650.9,988.2 650.6,982.8 650.2,980.6L649.5,976.8L644.7,984.9C639.2,994.1 639.3,994.0 636.0,993.3C634.1,993.0 632.3,990.8 628.5,984.2L623.5,975.5L623.2,988.2L622.9,1001.0L619.0,1001.0L615.0,1001.0L615.0,980.5Z", "M722.0,980.5L722.0,960.0L737.0,960.0L752.0,960.0L752.0,963.5L752.0,967.0L740.9,967.0L729.9,967.0L730.2,971.8L730.5,976.5L739.2,976.8L748.0,977.1L748.0,980.5L748.0,984.0L739.0,984.0L730.0,984.0L730.0,989.0L730.0,994.0L741.0,994.0L752.0,994.0L752.0,997.5L752.0,1001.0L737.0,1001.0L722.0,1001.0L722.0,980.5Z", "M825.5,1001.3C820.6,1000.0 817.1,997.6 815.4,994.5C813.3,990.5 813.5,990.1 818.3,989.3C821.2,988.9 821.9,989.1 822.4,990.8C823.7,994.8 834.6,996.2 838.6,992.9C840.6,991.3 840.4,987.3 838.2,986.2C837.3,985.7 833.0,984.5 828.8,983.6C818.6,981.3 815.0,978.2 815.0,971.5C815.0,964.3 821.7,959.0 831.0,959.0C838.4,959.0 847.0,964.3 847.0,968.9C847.0,971.9 841.5,971.8 838.2,968.8C833.0,963.8 819.9,967.3 822.9,972.8C823.9,974.8 829.4,977.0 833.1,977.0C836.6,977.0 844.1,980.4 846.0,982.7C849.8,987.6 848.1,995.5 842.5,999.0C839.2,1001.0 829.3,1002.4 825.5,1001.3Z"]}};
-const DURATION = 22.6;
+const DURATION = 27.6;
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -188,6 +198,7 @@ const newLetters = [];
 for (const word of ['united', 'games']) for (const d of PATHS.letters[word]) {
   const g = el('g', {}, $('newText')); el('path', { d, fill: '#fff', 'fill-rule': 'evenodd' }, g); newLetters.push(g);
 }
+const letterBoxes = newLetters.map(g => g.getBBox());
 
 // Old-logo placement: flat image (1254²) shown at scale .78 centred
 const OLD_S = .78, OLD_X = 960 - 627 * OLD_S, OLD_Y = 540 - 627 * OLD_S;
@@ -237,17 +248,69 @@ const hatLen = $('sketchHat').getTotalLength();
 $('sketchMono').setAttribute('stroke-dasharray', `${monoLen} ${monoLen}`);
 $('sketchHat').setAttribute('stroke-dasharray', `${hatLen} ${hatLen}`);
 
-// ---------- handles helper (Bezier anchors like a design tool) ----------
-function drawHandles(group, items, scaleInv = 1) {
-  // items: [{a:[x,y], h:[[x,y],...], sel:bool}]
+// ---------- design-tool overlay (thin red lines, anchors, handles, tooltip) ----------
+const RED = '#ff2d3f';
+function drawEditor(group, { outline = null, items = [], ap = 1, inv = 1, tip = null, outlineOp = 1 }) {
   group.innerHTML = '';
-  const sw = 3 * scaleInv, as = 16 * scaleInv, hs = 7 * scaleInv;
-  for (const it of items) for (const h of it.h || []) el('line', { x1: it.a[0], y1: it.a[1], x2: h[0], y2: h[1], stroke: '#e3172b', 'stroke-width': sw }, group);
-  for (const it of items) {
-    for (const h of it.h || []) el('circle', { cx: h[0], cy: h[1], r: hs, fill: '#e3172b' }, group);
-    el('rect', { x: it.a[0] - as / 2, y: it.a[1] - as / 2, width: as, height: as, fill: it.sel ? '#e3172b' : '#fff', stroke: '#e3172b', 'stroke-width': sw }, group);
+  if (ap <= 0) return;
+  const sw = 1.5 * inv, as = 11 * inv, hs = 4.2 * inv;
+  if (outline) {
+    const o = el('path', { d: outline, fill: 'none', stroke: RED, 'stroke-width': sw, opacity: clamp(ap * 2.5) * outlineOp }, group);
+  }
+  const n = items.length;
+  const pj = items.map((_, j) => clamp((ap - j * .12) / .45));
+  items.forEach((it, j) => {
+    const p = outC(pj[j]);
+    for (const h of it.h || []) {
+      const hx = lerp(it.a[0], h[0], p), hy = lerp(it.a[1], h[1], p);
+      el('line', { x1: it.a[0], y1: it.a[1], x2: hx, y2: hy, stroke: RED, 'stroke-width': sw }, group);
+      el('circle', { cx: hx, cy: hy, r: hs * p, fill: '#fff', stroke: RED, 'stroke-width': sw }, group);
+    }
+  });
+  items.forEach((it, j) => {
+    const s = pj[j] <= 0 ? 0 : outBack(pj[j]);
+    const sz = as * s;
+    el('rect', { x: it.a[0] - sz / 2, y: it.a[1] - sz / 2, width: sz, height: sz, fill: it.sel ? RED : '#fff', stroke: RED, 'stroke-width': sw }, group);
+  });
+  if (tip && tip.op > 0) {
+    const fs = 17 * inv, padX = 9 * inv, h = 28 * inv;
+    const w = tip.text.length * fs * .58 + padX * 2;
+    const g = el('g', { opacity: tip.op }, group);
+    el('rect', { x: tip.x, y: tip.y, width: w, height: h, rx: 5 * inv, fill: RED }, g);
+    const tx = el('text', { x: tip.x + padX, y: tip.y + h * .68, fill: '#fff', 'font-size': fs, 'font-family': 'Inter, system-ui, sans-serif', 'font-weight': 600 }, g);
+    tx.textContent = tip.text;
   }
 }
+// selection box with 8 handles
+function drawSel(group, [x, y, w, h], p, inv = 1, label = null) {
+  group.innerHTML = '';
+  if (p <= 0) return;
+  const sw = 1.6 * inv, as = 10 * inv;
+  const g = el('g', { opacity: clamp(p * 3) }, group);
+  // box draws itself (stroke-dash)
+  const per = 2 * (w + h);
+  el('rect', { x, y, width: w, height: h, fill: 'none', stroke: RED, 'stroke-width': sw, 'stroke-dasharray': `${per} ${per}`, 'stroke-dashoffset': per * (1 - outC(clamp(p * 1.6))) }, g);
+  const pts = [[x, y], [x + w / 2, y], [x + w, y], [x + w, y + h / 2], [x + w, y + h], [x + w / 2, y + h], [x, y + h], [x, y + h / 2]];
+  pts.forEach((q, j) => {
+    const s = outBack(clamp((p - .35 - j * .04) / .35));
+    const sz = as * s;
+    if (sz > 0) el('rect', { x: q[0] - sz / 2, y: q[1] - sz / 2, width: sz, height: sz, fill: '#fff', stroke: RED, 'stroke-width': sw }, g);
+  });
+  if (label) {
+    const fs = 15 * inv, padX = 8 * inv, hh = 24 * inv, ww = label.length * fs * .6 + padX * 2;
+    const lg = el('g', { opacity: clamp((p - .5) * 3) }, g);
+    el('rect', { x, y: y - hh - 8 * inv, width: ww, height: hh, rx: 4 * inv, fill: RED }, lg);
+    const tx = el('text', { x: x + padX, y: y - 8 * inv - hh * .3, fill: '#fff', 'font-size': fs, 'font-family': 'Inter, system-ui, sans-serif', 'font-weight': 600 }, lg);
+    tx.textContent = label;
+  }
+}
+function setCursor(x, y, op, press = 0) {
+  $('cursor').setAttribute('opacity', op);
+  $('cursor').setAttribute('transform', `translate(${x} ${y})`);
+  $('cursorInner').setAttribute('transform', `scale(${1 - .12 * press})`);
+}
+// smooth path between points for the cursor
+const path2 = (p, a, b) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p)];
 
 // ---------- snow particles (deterministic) ----------
 function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
@@ -260,11 +323,12 @@ for (let i = 0; i < 150; i++) {
 }
 
 // ======================= RENDER (pure function of t) =======================
-// Timeline (s): 1 ancien logo 0–3.6 | 2 U+G 3.6–7.4 | 3 croquis 7.4–10.2 | 4 gros plans 10.2–14.7 | 5 assemblage 14.7–22.6
-const T1 = 0, T2 = 3.6, T3 = 7.4, T4 = 10.2, T5 = 14.7;
+// 1 ancien logo 0–3.6 | 2 U+G 3.6–7.4 | 3 croquis 7.4–10.2 | 4 gros plans 10.2–16.2 | 5 assemblage + fin 16.2–27.6
+const T1 = 0, T2 = 3.6, T3 = 7.4, T4 = 10.2, CU = 2.0, T5 = T4 + 3 * CU;
 function render(t) {
   show('s1', t < T2); show('s2', t >= T2 && t < T3); show('s3', t >= T3 && t < T4);
   show('s4', t >= T4 && t < T5); show('s5', t >= T5);
+  setCursor(0, 0, 0);
 
   // ---- SCENE 1 : ancien logo ----
   if (t < T2) {
@@ -285,21 +349,19 @@ function render(t) {
     $('redGrow').setAttribute('r', inC(seg(t, 2.95, 3.6)) * 1150);
   }
 
-  // ---- SCENE 2 : le U et le G se séparent, tournent, se ré-emboîtent ----
+  // ---- SCENE 2 : le U et le G ----
   if (t >= T2 && t < T3) {
     const state = (u) => {
       const breathe = lerp(1, 1.08, inOut(seg(u, 0, .5)));
       const sep = outC(seg(u, .45, 1.05)) * (1 - inOut(seg(u, 2.75, 3.3)));
       const theta = 720 * inOut(seg(u, .8, 3.3));
       const pop = 1 + .06 * Math.sin(Math.PI * seg(u, 3.3, 3.7));
-      const Sc = 1.09 * breathe * lerp(1, .72, sep) * pop;
-      return { sep, theta, Sc };
+      return { sep, theta, Sc: 1.09 * breathe * lerp(1, .72, sep) * pop };
     };
     const u0 = t - T2;
+    const speed = Math.abs(state(u0).theta - state(u0 - .05).theta);
     for (let k = 0; k < ECHO; k++) {
-      const u = u0 - k * .026;
-      const st = state(u);
-      const speed = Math.abs(state(u0).theta - state(u0 - .05).theta);
+      const st = state(u0 - k * .026);
       const vis = k === 0 || speed > 1.5;
       pieceEls[k].forEach((g, i) => {
         g.style.display = vis ? '' : 'none';
@@ -332,25 +394,43 @@ function render(t) {
     $('pencil').setAttribute('transform', `translate(${X + away * 500} ${Y - away * 400})`);
   }
 
-  // ---- SCENE 4 : gros plans Bézier ----
+  // ---- SCENE 4 : gros plans, traits rouges + curseur ----
   if (t >= T4 && t < T5) {
-    const A = T4, B = T4 + 1.5, C = T4 + 3;
+    const A = T4, B = T4 + CU, C = T4 + 2 * CU;
     show('cu1', t < B); show('cu2', t >= B && t < C); show('cu3', t >= C);
     if (t < B) {
-      const p = inOut(seg(t, A + .15, A + 1.2));
-      const r = lerp(0, 300, p), k = .5523;
+      // --- le coin de la lettre s'arrondit : le curseur tire le point vers le bas
+      const v = t - A;
+      const ap = seg(v, .05, .6) * (1 - seg(v, 1.85, 2.0));
+      const drag = inOut(seg(v, .85, 1.65));
+      const r = lerp(0, 300, drag), k = .5523;
       const x0 = 520, y0 = 330, x1 = 1700;
-      $('cu1Shape').setAttribute('d', `M${x0},1200 L${x0},${y0 + r} C${x0},${y0 + r - r * k} ${x0 + r - r * k},${y0} ${x0 + r},${y0} L${x1},${y0} L${x1},1200 Z`);
-      const cam = lerp(0, -110, inOut(seg(t, A, B)));
+      const d = `M${x0},1200 L${x0},${y0 + r} C${x0},${y0 + r - r * k} ${x0 + r - r * k},${y0} ${x0 + r},${y0} L${x1},${y0} L${x1},1200 Z`;
+      $('cu1Shape').setAttribute('d', d);
+      const cam = lerp(0, -110, inOut(seg(v, 0, CU)));
+      const map = (x, y) => [x + cam, y + cam * .4];
       $('cu1Cam').setAttribute('transform', `translate(${cam} ${cam * .4})`);
-      drawHandles($('cu1Handles'), [
-        { a: [x0, y0 + r], h: r > 2 ? [[x0, y0 + r - r * k]] : [], sel: true },
-        { a: [x0 + r, y0], h: r > 2 ? [[x0 + r - r * k, y0]] : [] },
-        { a: [x1, y0], h: [] }
-      ]);
+      const grab = [x0, y0 + r];
+      drawEditor($('cu1Handles'), {
+        outline: d, ap,
+        items: [
+          { a: [x0, 1100], h: [] },
+          { a: grab, h: r > 2 ? [[x0, y0 + r - r * k]] : [], sel: v > .8 },
+          { a: [x0 + r, y0], h: r > 2 ? [[x0 + r - r * k, y0]] : [] },
+          { a: [x1, y0], h: [] }
+        ],
+        tip: { x: grab[0] + 34, y: grab[1] + 40, text: `Rayon ${Math.round(r / 3)}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.75, 1.9)) }
+      });
+      const cIn = inOut(seg(v, .3, .8));
+      const [gx, gy] = map(...grab);
+      const c = v < .8 ? path2(cIn, [1500, 1020], [gx, gy]) : (v < 1.7 ? [gx, gy] : path2(inOut(seg(v, 1.7, 2.0)), [gx, gy], [gx + 160, gy + 120]));
+      setCursor(c[0], c[1], seg(v, .25, .4), v > .8 && v < 1.7 ? 1 : 0);
     } else if (t < C) {
-      const p = outC(seg(t, B + .15, B + 1.1));
-      const drop = [lerp(0, 120, p), lerp(0, 75, outC(seg(t, B + .35, B + 1.25))), lerp(0, 105, p)];
+      // --- la neige coule : le curseur tire la goutte du milieu
+      const v = t - B;
+      const ap = seg(v, .05, .6) * (1 - seg(v, 1.85, 2.0));
+      const p = inOut(seg(v, .85, 1.65));
+      const drop = [lerp(0, 120, outC(seg(v, .95, 1.7))), lerp(0, 75, p), lerp(0, 105, outC(seg(v, 1.0, 1.75)))];
       const top = 400, L = 470, Rr = 1450, bot = 590;
       const d = `M${L},${bot} C${L - 60},${bot - 40} ${L - 40},${top + 10} ${L + 120},${top - 10}
         C${L + 330},${top - 70} ${Rr - 330},${top - 70} ${Rr - 120},${top - 10}
@@ -362,34 +442,57 @@ function render(t) {
         C${L + 250},${bot + drop[0] * 1.2} ${L + 185},${bot + drop[0] * 1.25} ${L + 150},${bot + drop[0]}
         C${L + 110},${bot + drop[0] * .2} ${L + 60},${bot + 30} ${L},${bot} Z`;
       $('cu2Snow').setAttribute('d', d);
-      const z = lerp(1.0, 1.1, inOut(seg(t, B, C)));
+      const z = lerp(1.0, 1.1, inOut(seg(v, 0, CU)));
+      const map = (x, y) => [960 + z * (x - 960), 540 + z * (y - 560)];
       $('cu2Cam').setAttribute('transform', `translate(960 540) scale(${z}) translate(-960 -560)`);
-      drawHandles($('cu2Handles'), [
-        { a: [960, bot + drop[1]], h: [[840, bot + drop[1]], [1080, bot + drop[1]]], sel: true },
-        { a: [L + 150, bot + drop[0]], h: [[L + 110, bot + drop[0] * .2 + 10], [L + 185, bot + drop[0] * 1.25]] },
-        { a: [Rr - 150, bot + drop[2]], h: [[Rr - 110, bot + drop[2] * .2 + 10], [Rr - 185, bot + drop[2] * 1.25]] }
-      ], 1 / z);
+      const grab = [960, bot + drop[1]];
+      drawEditor($('cu2Handles'), {
+        outline: d, ap, inv: 1 / z,
+        items: [
+          { a: [L + 120, top - 10], h: [] },
+          { a: [L + 150, bot + drop[0]], h: [[L + 110, bot + drop[0] * .2 + 10], [L + 185, bot + drop[0] * 1.25]] },
+          { a: grab, h: [[840, grab[1]], [1080, grab[1]]], sel: v > .8 },
+          { a: [Rr - 150, bot + drop[2]], h: [[Rr - 110, bot + drop[2] * .2 + 10], [Rr - 185, bot + drop[2] * 1.25]] },
+          { a: [Rr - 120, top - 10], h: [] }
+        ],
+        tip: { x: grab[0] + 34 / z, y: grab[1] + 42 / z, text: `Y +${Math.round(drop[1])}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.75, 1.9)) }
+      });
+      const [gx, gy] = map(...grab);
+      const c = v < .8 ? path2(inOut(seg(v, .3, .8)), [1550, 1000], [gx, gy]) : (v < 1.7 ? [gx, gy] : path2(inOut(seg(v, 1.7, 2.0)), [gx, gy], [gx + 180, gy + 140]));
+      setCursor(c[0], c[1], seg(v, .25, .4), v > .8 && v < 1.7 ? 1 : 0);
     } else {
-      const p = outBack(seg(t, C + .15, C + .95));
+      // --- la pointe du bonnet retombe : le curseur la tire
+      const v = t - C;
+      const ap = seg(v, .05, .6) * (1 - seg(v, 1.6, 1.75));
+      const p = inOut(seg(v, .85, 1.6));
       const tip = [lerp(860, 1430, p), lerp(-40, 560, p)];
       const c1 = [lerp(560, 760, p), lerp(250, 60, p)];
       const c2 = [lerp(760, 1300, p), 120];
       const c3 = [lerp(1000, 1400, p), lerp(150, 300, p)];
       const c4 = [lerp(1200, 1340, p), lerp(500, 560, p)];
-      $('cu3Hat').setAttribute('d', `M340,800 C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${tip[0]},${tip[1]} C${c3[0]},${c3[1]} ${c4[0]},${c4[1]} 1380,800 Z`);
-      const pp = outBack(seg(t, C + .85, C + 1.2));
+      const d = `M340,800 C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${tip[0]},${tip[1]} C${c3[0]},${c3[1]} ${c4[0]},${c4[1]} 1380,800 Z`;
+      $('cu3Hat').setAttribute('d', d);
+      const pp = outBack(seg(v, 1.6, 1.95));
       $('cu3Pom').setAttribute('cx', tip[0]); $('cu3Pom').setAttribute('cy', tip[1]); $('cu3Pom').setAttribute('r', pp * 95);
-      const z = lerp(.92, 1.02, inOut(seg(t, C, T5)));
+      const z = lerp(.92, 1.02, inOut(seg(v, 0, CU)));
+      const map = (x, y) => [960 + z * (x - 930), 560 + z * (y - 520)];
       $('cu3Cam').setAttribute('transform', `translate(960 560) scale(${z}) translate(-930 -520)`);
-      drawHandles($('cu3Handles'), t < C + 1.0 ? [
-        { a: tip, h: [c2, c3], sel: true },
-        { a: [340, 800], h: [c1] },
-        { a: [1380, 800], h: [c4] }
-      ] : [], 1 / z);
+      drawEditor($('cu3Handles'), {
+        outline: d, ap, inv: 1 / z,
+        items: [
+          { a: [340, 800], h: [c1] },
+          { a: tip, h: [c2, c3], sel: v > .8 },
+          { a: [1380, 800], h: [c4] }
+        ],
+        tip: { x: tip[0] + 34 / z, y: tip[1] + 44 / z, text: `X ${Math.round(tip[0])}  Y ${Math.round(tip[1])}`, op: seg(v, .85, 1.0) * (1 - seg(v, 1.55, 1.7)) }
+      });
+      const [gx, gy] = map(...tip);
+      const cc = v < .8 ? path2(inOut(seg(v, .3, .8)), [1600, 1000], [gx, gy]) : (v < 1.6 ? [gx, gy] : path2(inOut(seg(v, 1.6, 2.0)), [gx, gy], [gx + 200, gy + 260]));
+      setCursor(cc[0], cc[1], seg(v, .25, .4) * (1 - seg(v, 1.8, 2.0)), v > .8 && v < 1.6 ? 1 : 0);
     }
   }
 
-  // ---- SCENE 5 : assemblage ----
+  // ---- SCENE 5 : assemblage, puis on retire le texte ----
   if (t >= T5) {
     const u = t - T5;
     for (const f of flakes) {
@@ -399,18 +502,22 @@ function render(t) {
       f.c.setAttribute('r', f.r);
       f.c.setAttribute('opacity', f.op * seg(u, 0, 1));
     }
-    const camZ = lerp(1, 1.04, inOut(seg(u, 3.7, 7.4)));
+    const camZ = lerp(1, 1.03, inOut(seg(u, 9.3, 11.4)));
     $('finalCam').setAttribute('transform', `translate(960 540) scale(${camZ}) translate(-960 -540)`);
     $('logoFrame').setAttribute('transform', `translate(${XX} ${XY}) scale(${XS})`);
+    // logo recentres and grows once the text is gone
+    const pc = inOut(seg(u, 8.2, 9.4));
+    const LC = XY + 616 * XS;  // canvas y of the artwork centre
+    $('logoMove').setAttribute('transform', `translate(960 ${lerp(LC, 540, pc)}) scale(${lerp(1, 1.2, pc)}) translate(-960 ${-LC})`);
 
-    // flat monogram appears
+    // flat monogram
     const pIn = outC(seg(u, 0, .6));
     const sc = lerp(.86, 1, pIn) * F2X.s;
     const cx = MONO_C[0] * F2X.s + F2X.tx, cy = MONO_C[1] * F2X.s + F2X.ty;
     $('flatMono').setAttribute('transform', `translate(${cx} ${cy}) scale(${sc}) translate(${-MONO_C[0]} ${-MONO_C[1]})`);
     $('flatMono').setAttribute('opacity', pIn * (1 - seg(u, 1.4, 1.75)));
 
-    // snowy letters revealed top -> bottom
+    // snowy letters, top -> bottom
     const pw = inOut(seg(u, .55, 1.7));
     const my = lerp(60, 1300, pw);
     for (const [id, y, h] of [['wipeSolid', my - 1400, 1400], ['wipeEdge', my, 160]]) {
@@ -420,44 +527,91 @@ function render(t) {
     $('wipeMask').setAttribute('width', 1700); $('wipeMask').setAttribute('height', 1700);
     $('baseWrap').style.display = u > .55 ? '' : 'none';
 
-    // hat falls and lands
-    const pf = seg(u, 1.75, 2.3);
+    // hat
+    const pf = seg(u, 2.6, 3.15);
     const hy = lerp(-900, 0, inC(pf)), rot = lerp(-28, 0, outC(pf));
-    const sq = seg(u, 2.3, 2.75);
+    const sq = seg(u, 3.15, 3.6);
     const squash = 1 - .1 * Math.sin(sq * Math.PI) * (1 - sq);
     const pivot = [800, 470];
     $('hatWrap').setAttribute('transform', `translate(0 ${hy}) translate(${pivot[0]} ${pivot[1]}) rotate(${rot}) scale(${2 - squash} ${squash}) translate(${-pivot[0]} ${-pivot[1]})`);
-    $('hatWrap').style.display = u > 1.75 ? '' : 'none';
+    $('hatWrap').style.display = u > 2.6 ? '' : 'none';
 
-    // garland grows from the centre
-    const pg = outExpo(seg(u, 2.65, 3.55));
+    // garland + bow
+    const pg = outExpo(seg(u, 1.45, 2.35));
     const half = pg * 650;
     $('garClipRect').setAttribute('x', 627 - half); $('garClipRect').setAttribute('width', half * 2);
     $('garWrap').setAttribute('transform', `translate(0 ${lerp(30, 0, pg)})`);
-    $('garWrap').style.display = u > 2.65 ? '' : 'none';
-
-    // bow pops
-    const pb = seg(u, 3.0, 3.5);
+    $('garWrap').style.display = u > 1.45 ? '' : 'none';
+    const pb = seg(u, 1.8, 2.3);
     const bs = pb <= 0 ? 0 : outBack(pb);
     const bp = [597, 1060];
     $('bowWrap').setAttribute('transform', `translate(${bp[0]} ${bp[1]}) rotate(${lerp(-14, 0, outC(pb))}) scale(${bs}) translate(${-bp[0]} ${-bp[1]})`);
     $('bowWrap').style.display = pb > 0 ? '' : 'none';
 
-    // exact final artwork + shine
-    $('imgFinal').setAttribute('opacity', seg(u, 3.5, 3.9));
-    const ps = inOut(seg(u, 3.95, 5.0));
+    // thin red selection boxes as each element lands
+    const inv = 1 / XS;
+    const sHat = seg(u, 3.15, 3.6) * (1 - seg(u, 3.9, 4.15));
+    const sGar = seg(u, 2.2, 2.6) * (1 - seg(u, 2.85, 3.05));
+    if (sHat > 0) drawSel($('selFrame'), [515, 70, 725, 600], sHat, inv, 'Bonnet');
+    else if (sGar > 0) drawSel($('selFrame'), [38, 885, 1182, 362], sGar, inv, 'Guirlande');
+    else drawSel($('selFrame'), [0, 0, 0, 0], 0);
+
+    // exact artwork + shine
+    $('imgFinal').setAttribute('opacity', seg(u, 3.9, 4.2));
+    const ps = inOut(seg(u, 4.5, 5.5));
     $('shine').setAttribute('x', lerp(-700, 1600, ps));
     $('shine').style.display = (ps > 0 && ps < 1) ? '' : 'none';
 
-    // text
+    // ---- the old text comes back... then gets selected and deleted ----
     const TS = .62, tx = 960 - 630 * TS, ty = XY + XW + 22 - 828 * TS;
     $('newText').setAttribute('transform', `translate(${tx} ${ty}) scale(${TS})`);
+    const box = [tx + 265 * TS - 22, ty + 828 * TS - 18, (995 - 265) * TS + 44, (1001 - 828) * TS + 36];
+    const DEL = 7.75;
+    $('letterSnow').innerHTML = '';
     newLetters.forEach((g, i) => {
-      const st = 4.05 + i * .07;
+      const st = 4.6 + i * .06;
       const p = outC(seg(u, st, st + .55));
-      g.setAttribute('opacity', p);
-      g.setAttribute('transform', `translate(0 ${lerp(40, 0, p)})`);
+      const dst = DEL + i * .045;
+      const q = seg(u, dst, dst + .28);
+      const bb = letterBoxes[i];
+      const lcx = bb.x + bb.width / 2, lcy = bb.y + bb.height / 2;
+      g.setAttribute('opacity', p * (1 - q));
+      g.setAttribute('transform', `translate(0 ${lerp(40, 0, p)}) translate(${lcx} ${lcy}) scale(${1 - inC(q)}) translate(${-lcx} ${-lcy})`);
+      // the letter turns into a snowflake that falls away
+      const f = u - dst - .18;
+      if (f > 0 && f < 3) {
+        const X = tx + lcx * TS + Math.sin(f * 2.6 + i) * 18 * Math.min(f * 2, 1);
+        const Y = ty + lcy * TS + 150 * f * f + 30 * f;
+        el('circle', { cx: X, cy: Y, r: lerp(1, 5.5, outBack(clamp(f / .25))), fill: '#fff', opacity: 1 - seg(f, 1.6, 2.6) }, $('letterSnow'));
+      }
     });
+    // cursor: marquee drag over the text, release, delete
+    const pIn2 = inOut(seg(u, 6.05, 6.6));
+    const start = [box[0] - 6, box[1] - 6], end = [box[0] + box[2] + 6, box[1] + box[3] + 6];
+    const pDrag = inOut(seg(u, 6.7, 7.25));
+    let cur;
+    if (u < 6.7) cur = path2(pIn2, [1560, 1000], start);
+    else if (u < 7.3) cur = path2(pDrag, start, end);
+    else cur = path2(inOut(seg(u, 7.85, 8.4)), end, [end[0] + 220, end[1] + 160]);
+    const curOp = seg(u, 6.0, 6.2) * (1 - seg(u, 8.1, 8.4));
+    if (u > 6 && u < 8.5) setCursor(cur[0], cur[1], curOp, (u > 6.65 && u < 7.3) ? 1 : 0);
+    const ts = $('textSel'); ts.innerHTML = '';
+    if (u > 6.7 && u < 7.3) {   // marquee
+      const x = Math.min(start[0], cur[0]), y = Math.min(start[1], cur[1]);
+      el('rect', { x, y, width: Math.abs(cur[0] - start[0]), height: Math.abs(cur[1] - start[1]), fill: RED, 'fill-opacity': .08, stroke: RED, 'stroke-width': 1.3, 'stroke-dasharray': '6 4' }, ts);
+    }
+    const pSel = seg(u, 7.28, 7.6) * (1 - seg(u, DEL - .05, DEL + .1));
+    if (pSel > 0) { const g = el('g', {}, ts); drawSel(g, box, pSel, 1, 'United Games'); }
+    // "Suppr" key hint
+    const kp = seg(u, 7.45, 7.6) * (1 - seg(u, DEL + .15, DEL + .4));
+    if (kp > 0) {
+      const kx = box[0] + box[2] + 26, ky = box[1] + box[3] / 2 - 22;
+      const g = el('g', { opacity: kp, transform: `translate(${kx} ${ky}) scale(${u > DEL - .1 && u < DEL + .1 ? .9 : 1})` }, ts);
+      el('rect', { x: 0, y: 0, width: 84, height: 44, rx: 8, fill: '#fff', stroke: '#c9c9cf', 'stroke-width': 2 }, g);
+      el('rect', { x: 0, y: 38, width: 84, height: 6, rx: 3, fill: '#c9c9cf' }, g);
+      const tt = el('text', { x: 42, y: 28, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#222', 'font-family': 'Inter, system-ui, sans-serif' }, g);
+      tt.textContent = 'Suppr';
+    }
   }
 
   $('fade').setAttribute('opacity', seg(t, DURATION - .6, DURATION));

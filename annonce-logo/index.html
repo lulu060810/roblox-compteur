@@ -54,6 +54,9 @@
       <rect x="0" y="-1200" width="1920" height="1080" fill="#fff" id="wipeSolid"/>
       <rect x="0" y="-120" width="1920" height="120" fill="url(#wipeGrad)" id="wipeEdge"/>
     </mask>
+    <path id="monoDef" fill="#fff" fill-rule="evenodd"/>
+    <clipPath id="clipU" clipPathUnits="userSpaceOnUse"><polygon points="360,270 500,270 500,560 525,637 563,707 563,790 360,790"/></clipPath>
+    <clipPath id="clipG" clipPathUnits="userSpaceOnUse"><polygon points="500,180 1000,180 1000,800 563,800 563,707 525,637 500,560"/></clipPath>
     <clipPath id="garClip"><rect id="garClipRect" x="0" y="0" width="0" height="1254"/></clipPath>
     <mask id="shineMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254" style="mask-type:alpha">
       <image href="assets/noel-final.png" width="1254" height="1254"/>
@@ -73,7 +76,7 @@
   <!-- ============ SCENE 2 : les 3 boules ============ -->
   <g id="s2">
     <rect width="1920" height="1080" fill="url(#redbg)"/>
-    <g id="balls"></g>
+    <g id="pieces"></g>
   </g>
 
   <!-- ============ SCENE 3 : croquis ============ -->
@@ -154,7 +157,7 @@
 
 <script>
 const PATHS = {"mono": {"d": "M656.0,757.5C624.9,752.2 596.7,738.0 571.8,715.0L563.1,707.0L541.2,707.0C508.8,707.0 490.5,703.3 468.7,692.4C424.9,670.5 396.2,632.2 386.3,582.5C384.6,574.1 384.5,564.0 384.5,433.5L384.5,293.5L423.5,293.5L462.5,293.5L462.7,430.0L462.9,566.5L465.4,576.2C471.3,599.4 487.5,621.3 505.6,630.7C513.3,634.7 524.7,638.7 525.6,637.7C525.9,637.4 525.4,634.6 524.6,631.4C519.4,610.8 519.6,580.7 525.1,558.5C537.4,508.7 570.7,467.5 616.0,446.2C628.9,440.1 642.1,435.6 654.0,433.3L663.0,431.6L663.0,362.8L663.0,294.0L665.2,293.8C666.5,293.7 682.5,293.6 700.7,293.6L734.0,293.5L734.0,362.2L734.0,431.0L804.0,431.0C842.5,431.0 874.0,431.3 874.0,431.6C874.0,432.0 872.6,434.6 870.8,437.4C867.9,442.1 848.4,474.2 838.6,490.2L834.5,497.0L766.9,497.0C727.2,497.0 695.0,497.4 689.1,498.0C645.3,502.5 609.0,532.6 597.9,573.5C594.4,586.0 594.7,609.2 598.3,621.5C607.5,652.1 630.1,676.8 658.1,686.6L666.5,689.5L728.2,689.8L790.0,690.1L790.0,659.0L790.0,628.0L731.3,627.8C675.2,627.5 672.5,627.4 672.2,625.7C671.9,624.1 690.0,592.6 702.6,572.8C709.9,561.5 701.1,562.5 788.9,562.8L865.5,563.1L865.8,661.0L866.0,759.0L764.8,758.9C687.3,758.8 661.7,758.5 656.0,757.5Z"}, "letters": {"united": ["M297.0,911.9C284.7,910.6 272.7,902.1 267.7,891.2C265.6,886.8 265.5,884.8 265.2,857.2L264.9,828.0L274.4,828.0L284.0,828.0L284.0,854.5C284.0,884.0 284.2,885.4 290.3,890.7C299.7,898.9 316.1,896.5 322.0,886.0C324.5,881.6 324.5,881.2 324.8,854.7L325.1,827.9L334.3,828.2L343.5,828.5L343.8,852.9C343.9,866.5 343.6,879.8 343.0,882.9C339.2,903.3 321.4,914.5 297.0,911.9Z", "M420.0,870.0L420.0,828.0L428.2,828.0L436.5,828.1L457.4,853.1C469.0,866.8 479.0,878.6 479.7,879.2C480.8,880.0 481.0,875.5 481.0,854.1L481.0,828.0L490.5,828.0L500.0,828.0L500.0,870.0L500.0,912.0L491.8,911.9C483.7,911.9 483.4,911.8 481.0,908.7C476.0,902.3 441.2,861.4 439.6,860.1C438.1,858.9 438.0,860.8 438.0,885.4L438.0,912.0L429.0,912.0L420.0,912.0L420.0,870.0Z", "M576.0,870.0L576.0,828.0L585.5,828.0L595.0,828.0L595.0,870.0L595.0,912.0L585.5,912.0L576.0,912.0L576.0,870.0Z", "M689.4,913.1C689.2,912.9 689.0,897.4 689.0,878.8L689.0,845.0L677.6,845.0C662.3,845.0 663.0,845.4 663.0,835.9L663.0,828.0L698.4,828.0C720.4,828.0 734.1,828.4 734.5,829.0C734.8,829.5 734.8,833.3 734.4,837.5L733.7,845.0L720.9,845.0L708.0,845.0L708.0,878.9L708.0,912.9L698.9,913.2C693.9,913.4 689.6,913.3 689.4,913.1Z", "M796.0,870.0L796.0,828.0L827.0,828.0L858.0,828.0L858.0,836.0L858.0,844.0L836.0,844.0L814.0,844.0L814.0,853.0L814.0,862.0L831.9,862.0L849.7,862.0L850.4,866.6C850.7,869.2 851.0,872.6 851.0,874.1L851.0,877.0L832.5,877.0L814.0,877.0L814.0,886.5L814.0,896.0L836.0,896.0L858.0,896.0L858.0,904.0L858.0,912.0L827.0,912.0L796.0,912.0L796.0,870.0Z", "M920.0,870.0L920.0,828.0L939.3,828.0C960.4,828.0 966.5,829.0 975.2,833.7C981.9,837.3 988.5,844.7 992.3,852.8C995.3,859.1 995.5,860.2 995.5,870.5C995.5,881.0 995.3,881.8 992.1,888.2C988.4,895.6 980.9,903.5 974.4,906.8C965.7,911.2 960.6,912.0 939.8,912.0L920.0,912.0L920.0,870.0ZM964.1,892.8C976.6,887.1 981.7,871.6 975.6,858.4C971.0,848.6 963.9,845.0 949.0,845.0L938.0,845.0L938.0,869.8C938.0,883.5 938.3,895.0 938.6,895.3C939.0,895.7 943.6,895.8 948.9,895.7C956.7,895.5 959.5,894.9 964.1,892.8Z"], "games": ["M424.1,1000.5C419.1,998.9 413.8,994.2 411.5,989.4C409.5,985.2 409.6,975.7 411.6,971.4C416.9,960.2 433.1,955.8 443.6,962.7C446.5,964.6 446.6,966.1 444.0,968.5C442.1,970.2 441.7,970.3 439.2,968.8C431.3,964.2 422.3,966.8 418.8,974.8C416.1,980.8 417.0,985.3 422.0,990.2C425.5,993.7 426.2,994.0 431.3,994.0C436.1,994.0 437.4,993.6 440.3,991.0C442.2,989.3 444.0,987.1 444.3,986.0C444.8,984.2 444.3,984.0 438.4,984.0L432.0,984.0L432.0,980.5L432.0,977.0L442.6,977.0L453.2,977.0L452.8,982.5C451.7,996.0 437.5,1004.9 424.1,1000.5Z", "M514.1,999.8C514.1,999.1 517.8,990.0 522.4,979.5L530.7,960.5L534.7,960.2L538.7,959.9L546.0,977.2C550.0,986.7 553.9,996.0 554.7,997.8L556.0,1001.0L552.0,1001.0C548.4,1001.0 547.9,1000.7 546.0,996.9L543.9,992.8L534.7,993.2L525.5,993.5L523.5,997.2C521.7,1000.6 521.1,1001.0 517.8,1001.0C515.4,1001.0 514.0,1000.5 514.1,999.8ZM541.0,985.3C541.0,983.7 535.6,971.0 535.0,971.0C534.5,971.0 533.5,972.7 532.7,974.8C531.8,976.8 530.4,980.2 529.6,982.2L528.0,986.0L534.5,986.0C538.1,986.0 541.0,985.7 541.0,985.3Z", "M615.0,980.5L615.0,960.0L618.9,960.0L622.9,960.0L629.7,972.0C637.5,985.9 635.9,986.1 645.1,970.2C650.8,960.4 651.2,960.0 654.5,960.0L658.0,960.0L658.0,980.5L658.0,1001.0L654.5,1001.0L651.0,1001.0L650.9,992.8C650.9,988.2 650.6,982.8 650.2,980.6L649.5,976.8L644.7,984.9C639.2,994.1 639.3,994.0 636.0,993.3C634.1,993.0 632.3,990.8 628.5,984.2L623.5,975.5L623.2,988.2L622.9,1001.0L619.0,1001.0L615.0,1001.0L615.0,980.5Z", "M722.0,980.5L722.0,960.0L737.0,960.0L752.0,960.0L752.0,963.5L752.0,967.0L740.9,967.0L729.9,967.0L730.2,971.8L730.5,976.5L739.2,976.8L748.0,977.1L748.0,980.5L748.0,984.0L739.0,984.0L730.0,984.0L730.0,989.0L730.0,994.0L741.0,994.0L752.0,994.0L752.0,997.5L752.0,1001.0L737.0,1001.0L722.0,1001.0L722.0,980.5Z", "M825.5,1001.3C820.6,1000.0 817.1,997.6 815.4,994.5C813.3,990.5 813.5,990.1 818.3,989.3C821.2,988.9 821.9,989.1 822.4,990.8C823.7,994.8 834.6,996.2 838.6,992.9C840.6,991.3 840.4,987.3 838.2,986.2C837.3,985.7 833.0,984.5 828.8,983.6C818.6,981.3 815.0,978.2 815.0,971.5C815.0,964.3 821.7,959.0 831.0,959.0C838.4,959.0 847.0,964.3 847.0,968.9C847.0,971.9 841.5,971.8 838.2,968.8C833.0,963.8 819.9,967.3 822.9,972.8C823.9,974.8 829.4,977.0 833.1,977.0C836.6,977.0 844.1,980.4 846.0,982.7C849.8,987.6 848.1,995.5 842.5,999.0C839.2,1001.0 829.3,1002.4 825.5,1001.3Z"]}};
-const DURATION = 14;
+const DURATION = 22.6;
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -196,15 +199,21 @@ const XS = .52, XW = 1254 * XS, XX = 960 - XW / 2, XY = 78;
 // flat -> christmas image coords (measured alignment)
 const F2X = { s: 1.78, tx: -564, ty: -268 };
 
-// ---------- scene 2 : balls ----------
-const ballEls = [];
-for (let k = 0; k < 9; k++) {           // k=0 main, others echo
-  const grp = el('g', {}, $('balls'));
-  const arr = [];
-  for (let i = 0; i < 3; i++) arr.push(el('circle', { fill: '#fff', stroke: '#c8102e', 'stroke-width': 10 }, grp));
-  ballEls.push({ grp, arr });
+// ---------- scene 2 : the U and the G split and orbit ----------
+$('monoDef').setAttribute('d', PATHS.mono.d);
+const PIECES = [ { clip: 'clipU', c: [440, 560], dir: -1 }, { clip: 'clipG', c: [700, 525], dir: 1 } ];
+const ECHO = 10;
+const pieceEls = [];   // [k][i]
+for (let k = ECHO - 1; k >= 0; k--) {      // echoes first, main (k=0) last
+  const row = [];
+  for (const pc of PIECES) {
+    const outer = el('g', {}, $('pieces'));
+    const inner = el('g', { 'clip-path': `url(#${pc.clip})` }, outer);
+    el('use', { href: '#monoDef' }, inner);
+    row.push(outer);
+  }
+  pieceEls[k] = row;
 }
-ballEls.reverse(); // draw echoes first, main last
 
 // ---------- scene 3 : sketch guides ----------
 const guides = $('sketchGuides');
@@ -251,109 +260,97 @@ for (let i = 0; i < 150; i++) {
 }
 
 // ======================= RENDER (pure function of t) =======================
+// Timeline (s): 1 ancien logo 0–3.6 | 2 U+G 3.6–7.4 | 3 croquis 7.4–10.2 | 4 gros plans 10.2–14.7 | 5 assemblage 14.7–22.6
+const T1 = 0, T2 = 3.6, T3 = 7.4, T4 = 10.2, T5 = 14.7;
 function render(t) {
-  // ---- scene visibility ----
-  show('s1', t < 2.1); show('s2', t >= 2.1 && t < 4.35); show('s3', t >= 4.35 && t < 5.65);
-  show('s4', t >= 5.65 && t < 8.45); show('s5', t >= 8.45);
+  show('s1', t < T2); show('s2', t >= T2 && t < T3); show('s3', t >= T3 && t < T4);
+  show('s4', t >= T4 && t < T5); show('s5', t >= T5);
 
-  // ---- SCENE 1 ----
-  if (t < 2.1) {
-    const z = lerp(1, 1.12, inOut(seg(t, 0, 2)));
+  // ---- SCENE 1 : ancien logo ----
+  if (t < T2) {
+    const z = lerp(1, 1.12, inOut(seg(t, 0, 3.5)));
     $('oldCam').setAttribute('transform', `translate(960 540) scale(${z}) translate(-960 -540) translate(${OLD_X} ${OLD_Y}) scale(${OLD_S})`);
-    // letters disappear from the outside in
-    const n = oldLetters.length;
+    $('oldCam').setAttribute('opacity', outC(seg(t, 0, .6)));
     oldLetters.forEach((g, i) => {
       const word = i < 6 ? i : i - 6, cnt = i < 6 ? 6 : 5;
       const dist = Math.abs(word - (cnt - 1) / 2);
-      const st = .55 + (3 - dist) * .07 + (i >= 6 ? .05 : 0);
-      const p = inC(seg(t, st, st + .32));
+      const st = 1.5 + (3 - dist) * .1 + (i >= 6 ? .08 : 0);
+      const p = inC(seg(t, st, st + .4));
       g.setAttribute('opacity', 1 - p);
       g.setAttribute('transform', `translate(0 ${p * 40})`);
     });
-    // monogram drifts to centre and grows
-    const pm = inOut(seg(t, .9, 1.65));
+    const pm = inOut(seg(t, 2.0, 2.95));
     const dy = lerp(0, 627 - MONO_C[1], pm), sc = lerp(1, 1.25, pm);
     $('oldMono').setAttribute('transform', `translate(${MONO_C[0]} ${MONO_C[1] + dy}) scale(${sc}) translate(${-MONO_C[0]} ${-MONO_C[1]})`);
-    // red disc grows from the centre of the monogram
-    const pr = inC(seg(t, 1.5, 2.08));
-    $('redGrow').setAttribute('r', pr * 1150);
+    $('redGrow').setAttribute('r', inC(seg(t, 2.95, 3.6)) * 1150);
   }
 
-  // ---- SCENE 2 : three balls ----
-  if (t >= 2.1 && t < 4.35) {
-    const pos = (tt) => {
-      const shrink = inOut(seg(tt, 2.45, 2.85));
-      const sep = outC(seg(tt, 2.85, 3.25));
-      const spin = inC(seg(tt, 3.2, 4.3));
-      const out = inC(seg(tt, 3.95, 4.33));
-      const breathe = lerp(1, 1.06, inOut(seg(tt, 2.1, 2.45)));
-      const r = lerp(88, 64, shrink) * breathe * lerp(1, .78, sep);
-      const rad = lerp(58, 46, shrink) * breathe + sep * 170 + out * 900;
-      const base = [-Math.PI / 2 - .35, Math.PI / 6 - .1, Math.PI * 5 / 6 + .55];
-      const ang = spin * Math.PI * 3.2;
-      return base.map((b, i) => {
-        const a = b + ang;
-        // cluster shape: slightly irregular like holly berries
-        const rr = rad * (i === 1 ? 1.05 : 1);
-        return [960 + Math.cos(a) * rr, 540 + Math.sin(a) * rr, r];
-      });
+  // ---- SCENE 2 : le U et le G se séparent, tournent, se ré-emboîtent ----
+  if (t >= T2 && t < T3) {
+    const state = (u) => {
+      const breathe = lerp(1, 1.08, inOut(seg(u, 0, .5)));
+      const sep = outC(seg(u, .45, 1.05)) * (1 - inOut(seg(u, 2.75, 3.3)));
+      const theta = 720 * inOut(seg(u, .8, 3.3));
+      const pop = 1 + .06 * Math.sin(Math.PI * seg(u, 3.3, 3.7));
+      const Sc = 1.09 * breathe * lerp(1, .72, sep) * pop;
+      return { sep, theta, Sc };
     };
-    ballEls.forEach((b, idx) => {
-      const k = ballEls.length - 1 - idx; // k=0 main
-      const tt = t - k * .022;
-      const vis = k === 0 || t > 3.25;
-      b.grp.style.display = vis ? '' : 'none';
-      if (!vis) return;
-      b.grp.setAttribute('opacity', k === 0 ? 1 : .42 * (1 - k / 9));
-      const P = pos(tt);
-      b.arr.forEach((c, i) => { c.setAttribute('cx', P[i][0]); c.setAttribute('cy', P[i][1]); c.setAttribute('r', P[i][2]); c.setAttribute('stroke-width', k === 0 ? 10 : 0); });
-    });
+    const u0 = t - T2;
+    for (let k = 0; k < ECHO; k++) {
+      const u = u0 - k * .026;
+      const st = state(u);
+      const speed = Math.abs(state(u0).theta - state(u0 - .05).theta);
+      const vis = k === 0 || speed > 1.5;
+      pieceEls[k].forEach((g, i) => {
+        g.style.display = vis ? '' : 'none';
+        if (!vis) return;
+        const pc = PIECES[i];
+        const dx = pc.dir * st.sep * 210, spin = pc.dir * st.sep * 22;
+        g.setAttribute('transform', `translate(960 540) rotate(${st.theta}) translate(${dx} 0) scale(${st.Sc}) translate(${-MONO_C[0]} ${-MONO_C[1]}) translate(${pc.c[0]} ${pc.c[1]}) rotate(${spin}) translate(${-pc.c[0]} ${-pc.c[1]})`);
+        g.setAttribute('opacity', k === 0 ? 1 : .38 * (1 - k / ECHO));
+      });
+    }
   }
 
-  // ---- SCENE 3 : sketch ----
-  if (t >= 4.35 && t < 5.65) {
-    const z = lerp(1.02, 1.12, inOut(seg(t, 4.35, 5.65)));
+  // ---- SCENE 3 : croquis ----
+  if (t >= T3 && t < T4) {
+    const z = lerp(1.02, 1.14, inOut(seg(t, T3, T4)));
     const S = 1.22;
-    const tf = `translate(960 540) scale(${z}) translate(${-628 * S} ${-480 * S}) scale(${S})`;
-    $('sketchCam').setAttribute('transform', tf);
+    $('sketchCam').setAttribute('transform', `translate(960 540) scale(${z}) translate(${-628 * S} ${-480 * S}) scale(${S})`);
     guideEls.forEach((e, i) => {
-      const L = +e.dataset.len; const p = outC(seg(t, 4.37 + i * .03, 4.75 + i * .03));
+      const L = +e.dataset.len; const p = outC(seg(t, T3 + .05 + i * .05, T3 + .6 + i * .05));
       if (e.dataset.anim) e.setAttribute('stroke-dashoffset', L * (1 - p));
       e.setAttribute('opacity', p);
     });
-    lbls.forEach((l, i) => l.setAttribute('opacity', seg(t, 4.75 + i * .06, 4.9 + i * .06)));
-    const pm = inOut(seg(t, 4.4, 5.15)), ph = inOut(seg(t, 5.05, 5.6));
+    lbls.forEach((l, i) => l.setAttribute('opacity', seg(t, T3 + .7 + i * .1, T3 + .95 + i * .1)));
+    const pm = inOut(seg(t, T3 + .1, T3 + 1.6)), ph = inOut(seg(t, T3 + 1.55, T3 + 2.55));
     $('sketchMono').setAttribute('stroke-dashoffset', monoLen * (1 - pm));
     $('sketchHat').setAttribute('stroke-dashoffset', hatLen * (1 - ph));
-    // pencil follows whichever line is being drawn
-    let pt;
-    if (t < 5.1) pt = $('sketchMono').getPointAtLength(monoLen * pm);
-    else pt = $('sketchHat').getPointAtLength(hatLen * ph);
+    const pt = t < T3 + 1.55 ? $('sketchMono').getPointAtLength(monoLen * pm) : $('sketchHat').getPointAtLength(hatLen * ph);
     const X = 960 + z * (pt.x * S - 628 * S), Y = 540 + z * (pt.y * S - 480 * S);
-    $('pencil').setAttribute('transform', `translate(${X} ${Y})`);
+    const away = inC(seg(t, T3 + 2.55, T4));
+    $('pencil').setAttribute('transform', `translate(${X + away * 500} ${Y - away * 400})`);
   }
 
-  // ---- SCENE 4 : close-ups ----
-  if (t >= 5.65 && t < 8.45) {
-    show('cu1', t < 6.6); show('cu2', t >= 6.6 && t < 7.55); show('cu3', t >= 7.55);
-    if (t < 6.6) {
-      // corner gets rounder (the new letters are softer)
-      const p = inOut(seg(t, 5.68, 6.45));
+  // ---- SCENE 4 : gros plans Bézier ----
+  if (t >= T4 && t < T5) {
+    const A = T4, B = T4 + 1.5, C = T4 + 3;
+    show('cu1', t < B); show('cu2', t >= B && t < C); show('cu3', t >= C);
+    if (t < B) {
+      const p = inOut(seg(t, A + .15, A + 1.2));
       const r = lerp(0, 300, p), k = .5523;
       const x0 = 520, y0 = 330, x1 = 1700;
-      const d = `M${x0},1200 L${x0},${y0 + r} C${x0},${y0 + r - r * k} ${x0 + r - r * k},${y0} ${x0 + r},${y0} L${x1},${y0} L${x1},1200 Z`;
-      $('cu1Shape').setAttribute('d', d);
-      const cam = lerp(0, -90, inOut(seg(t, 5.65, 6.6)));
+      $('cu1Shape').setAttribute('d', `M${x0},1200 L${x0},${y0 + r} C${x0},${y0 + r - r * k} ${x0 + r - r * k},${y0} ${x0 + r},${y0} L${x1},${y0} L${x1},1200 Z`);
+      const cam = lerp(0, -110, inOut(seg(t, A, B)));
       $('cu1Cam').setAttribute('transform', `translate(${cam} ${cam * .4})`);
       drawHandles($('cu1Handles'), [
         { a: [x0, y0 + r], h: r > 2 ? [[x0, y0 + r - r * k]] : [], sel: true },
         { a: [x0 + r, y0], h: r > 2 ? [[x0 + r - r * k, y0]] : [] },
         { a: [x1, y0], h: [] }
       ]);
-    } else if (t < 7.55) {
-      // snow cap drips grow
-      const p = outC(seg(t, 6.7, 7.4));
-      const drop = [lerp(0, 120, p), lerp(0, 75, outC(seg(t, 6.85, 7.45))), lerp(0, 105, p)];
+    } else if (t < C) {
+      const p = outC(seg(t, B + .15, B + 1.1));
+      const drop = [lerp(0, 120, p), lerp(0, 75, outC(seg(t, B + .35, B + 1.25))), lerp(0, 105, p)];
       const top = 400, L = 470, Rr = 1450, bot = 590;
       const d = `M${L},${bot} C${L - 60},${bot - 40} ${L - 40},${top + 10} ${L + 120},${top - 10}
         C${L + 330},${top - 70} ${Rr - 330},${top - 70} ${Rr - 120},${top - 10}
@@ -365,7 +362,7 @@ function render(t) {
         C${L + 250},${bot + drop[0] * 1.2} ${L + 185},${bot + drop[0] * 1.25} ${L + 150},${bot + drop[0]}
         C${L + 110},${bot + drop[0] * .2} ${L + 60},${bot + 30} ${L},${bot} Z`;
       $('cu2Snow').setAttribute('d', d);
-      const z = lerp(1.0, 1.08, inOut(seg(t, 6.6, 7.55)));
+      const z = lerp(1.0, 1.1, inOut(seg(t, B, C)));
       $('cu2Cam').setAttribute('transform', `translate(960 540) scale(${z}) translate(-960 -560)`);
       drawHandles($('cu2Handles'), [
         { a: [960, bot + drop[1]], h: [[840, bot + drop[1]], [1080, bot + drop[1]]], sel: true },
@@ -373,20 +370,18 @@ function render(t) {
         { a: [Rr - 150, bot + drop[2]], h: [[Rr - 110, bot + drop[2] * .2 + 10], [Rr - 185, bot + drop[2] * 1.25]] }
       ], 1 / z);
     } else {
-      // hat tip flops over
-      const p = outBack(seg(t, 7.65, 8.2));
+      const p = outBack(seg(t, C + .15, C + .95));
       const tip = [lerp(860, 1430, p), lerp(-40, 560, p)];
       const c1 = [lerp(560, 760, p), lerp(250, 60, p)];
-      const c2 = [lerp(760, 1300, p), lerp(120, 120, p)];
+      const c2 = [lerp(760, 1300, p), 120];
       const c3 = [lerp(1000, 1400, p), lerp(150, 300, p)];
       const c4 = [lerp(1200, 1340, p), lerp(500, 560, p)];
-      const d = `M340,800 C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${tip[0]},${tip[1]} C${c3[0]},${c3[1]} ${c4[0]},${c4[1]} 1380,800 Z`;
-      $('cu3Hat').setAttribute('d', d);
-      const pp = outBack(seg(t, 8.05, 8.35));
+      $('cu3Hat').setAttribute('d', `M340,800 C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${tip[0]},${tip[1]} C${c3[0]},${c3[1]} ${c4[0]},${c4[1]} 1380,800 Z`);
+      const pp = outBack(seg(t, C + .85, C + 1.2));
       $('cu3Pom').setAttribute('cx', tip[0]); $('cu3Pom').setAttribute('cy', tip[1]); $('cu3Pom').setAttribute('r', pp * 95);
-      const z = lerp(.92, 1.0, inOut(seg(t, 7.55, 8.45)));
+      const z = lerp(.92, 1.02, inOut(seg(t, C, T5)));
       $('cu3Cam').setAttribute('transform', `translate(960 560) scale(${z}) translate(-930 -520)`);
-      drawHandles($('cu3Handles'), t < 8.12 ? [
+      drawHandles($('cu3Handles'), t < C + 1.0 ? [
         { a: tip, h: [c2, c3], sel: true },
         { a: [340, 800], h: [c1] },
         { a: [1380, 800], h: [c4] }
@@ -394,84 +389,78 @@ function render(t) {
     }
   }
 
-  // ---- SCENE 5 : assembly ----
-  if (t >= 8.45) {
-    // snow
+  // ---- SCENE 5 : assemblage ----
+  if (t >= T5) {
+    const u = t - T5;
     for (const f of flakes) {
       const y = ((f.y0 + f.sp * t) % 1180) - 50;
       f.c.setAttribute('cx', f.x + Math.sin(t * 1.3 + f.ph) * f.amp);
       f.c.setAttribute('cy', y);
       f.c.setAttribute('r', f.r);
-      f.c.setAttribute('opacity', f.op * seg(t, 8.45, 9.2));
+      f.c.setAttribute('opacity', f.op * seg(u, 0, 1));
     }
-    const camZ = lerp(1, 1.035, inOut(seg(t, 10.8, 13.8)));
-    const textIn = seg(t, 10.95, 11.9);
-    const lift = lerp(0, -10, inOut(textIn));
-    $('finalCam').setAttribute('transform', `translate(960 540) scale(${camZ}) translate(-960 -540) translate(0 ${lift})`);
+    const camZ = lerp(1, 1.04, inOut(seg(u, 3.7, 7.4)));
+    $('finalCam').setAttribute('transform', `translate(960 540) scale(${camZ}) translate(-960 -540)`);
     $('logoFrame').setAttribute('transform', `translate(${XX} ${XY}) scale(${XS})`);
 
-    // flat monogram (christmas coordinates) appears, then is replaced by the 3D letters
-    const pIn = outC(seg(t, 8.45, 8.85));
+    // flat monogram appears
+    const pIn = outC(seg(u, 0, .6));
     const sc = lerp(.86, 1, pIn) * F2X.s;
     const cx = MONO_C[0] * F2X.s + F2X.tx, cy = MONO_C[1] * F2X.s + F2X.ty;
     $('flatMono').setAttribute('transform', `translate(${cx} ${cy}) scale(${sc}) translate(${-MONO_C[0]} ${-MONO_C[1]})`);
-    $('flatMono').setAttribute('opacity', pIn * (1 - seg(t, 9.35, 9.6)));
+    $('flatMono').setAttribute('opacity', pIn * (1 - seg(u, 1.4, 1.75)));
 
-    // top-down wipe reveal of the snowy letters (mask in canvas coords)
-    const pw = inOut(seg(t, 8.85, 9.6));
-    const edgeY = lerp(XY + 60, XY + XW + 40, pw);  // canvas y of the wipe edge
-    // mask lives in logoFrame user space -> convert
-    const my = (edgeY - XY) / XS;
-    $('wipeSolid').setAttribute('y', my - 1400); $('wipeSolid').setAttribute('height', 1400);
-    $('wipeSolid').setAttribute('x', 0); $('wipeSolid').setAttribute('width', 1254);
-    $('wipeEdge').setAttribute('y', my); $('wipeEdge').setAttribute('height', 160);
-    $('wipeEdge').setAttribute('x', 0); $('wipeEdge').setAttribute('width', 1254);
+    // snowy letters revealed top -> bottom
+    const pw = inOut(seg(u, .55, 1.7));
+    const my = lerp(60, 1300, pw);
+    for (const [id, y, h] of [['wipeSolid', my - 1400, 1400], ['wipeEdge', my, 160]]) {
+      $(id).setAttribute('x', 0); $(id).setAttribute('width', 1254); $(id).setAttribute('y', y); $(id).setAttribute('height', h);
+    }
     $('wipeMask').setAttribute('x', -200); $('wipeMask').setAttribute('y', -200);
     $('wipeMask').setAttribute('width', 1700); $('wipeMask').setAttribute('height', 1700);
-    $('baseWrap').style.display = t > 8.85 ? '' : 'none';
+    $('baseWrap').style.display = u > .55 ? '' : 'none';
 
-    // hat falls and lands with a squash
-    const pf = seg(t, 9.45, 9.85);
-    const fall = inC(pf);
-    const hy = lerp(-900, 0, fall), rot = lerp(-28, 0, outC(pf));
-    const squash = t < 9.85 ? 1 : 1 - .09 * Math.sin(seg(t, 9.85, 10.15) * Math.PI) * (1 - seg(t, 9.85, 10.15));
+    // hat falls and lands
+    const pf = seg(u, 1.75, 2.3);
+    const hy = lerp(-900, 0, inC(pf)), rot = lerp(-28, 0, outC(pf));
+    const sq = seg(u, 2.3, 2.75);
+    const squash = 1 - .1 * Math.sin(sq * Math.PI) * (1 - sq);
     const pivot = [800, 470];
     $('hatWrap').setAttribute('transform', `translate(0 ${hy}) translate(${pivot[0]} ${pivot[1]}) rotate(${rot}) scale(${2 - squash} ${squash}) translate(${-pivot[0]} ${-pivot[1]})`);
-    $('hatWrap').style.display = t > 9.45 ? '' : 'none';
+    $('hatWrap').style.display = u > 1.75 ? '' : 'none';
 
     // garland grows from the centre
-    const pg = outExpo(seg(t, 9.95, 10.6));
+    const pg = outExpo(seg(u, 2.65, 3.55));
     const half = pg * 650;
     $('garClipRect').setAttribute('x', 627 - half); $('garClipRect').setAttribute('width', half * 2);
     $('garWrap').setAttribute('transform', `translate(0 ${lerp(30, 0, pg)})`);
-    $('garWrap').style.display = t > 9.95 ? '' : 'none';
+    $('garWrap').style.display = u > 2.65 ? '' : 'none';
 
     // bow pops
-    const pb = seg(t, 10.2, 10.6);
+    const pb = seg(u, 3.0, 3.5);
     const bs = pb <= 0 ? 0 : outBack(pb);
     const bp = [597, 1060];
     $('bowWrap').setAttribute('transform', `translate(${bp[0]} ${bp[1]}) rotate(${lerp(-14, 0, outC(pb))}) scale(${bs}) translate(${-bp[0]} ${-bp[1]})`);
     $('bowWrap').style.display = pb > 0 ? '' : 'none';
 
-    // final exact artwork + shine
-    $('imgFinal').setAttribute('opacity', seg(t, 10.6, 10.95));
-    const ps = inOut(seg(t, 11.0, 11.9));
+    // exact final artwork + shine
+    $('imgFinal').setAttribute('opacity', seg(u, 3.5, 3.9));
+    const ps = inOut(seg(u, 3.95, 5.0));
     $('shine').setAttribute('x', lerp(-700, 1600, ps));
-    $('shine').style.display = (t > 11 && t < 11.9) ? '' : 'none';
+    $('shine').style.display = (ps > 0 && ps < 1) ? '' : 'none';
 
-    // text under the logo
+    // text
     const TS = .62, tx = 960 - 630 * TS, ty = XY + XW + 22 - 828 * TS;
     $('newText').setAttribute('transform', `translate(${tx} ${ty}) scale(${TS})`);
     newLetters.forEach((g, i) => {
-      const st = 10.95 + i * .055;
-      const p = outC(seg(t, st, st + .45));
+      const st = 4.05 + i * .07;
+      const p = outC(seg(u, st, st + .55));
       g.setAttribute('opacity', p);
       g.setAttribute('transform', `translate(0 ${lerp(40, 0, p)})`);
     });
   }
 
-  // ---- fade out ----
-  $('fade').setAttribute('opacity', seg(t, 13.55, 14));
+  $('fade').setAttribute('opacity', seg(t, DURATION - .6, DURATION));
 }
 
 // ======================= PLAYBACK =======================

@@ -4,163 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casque sans fil Xbox</title>
-<meta name="claude:search" content="Page de liste de Noël qui présente le casque sans fil Xbox (édition 2024) comme idée de cadeau. On y compare les prix relevés chez plusieurs vendeurs, on lit les caractéristiques techniques et on note son envie. Grand bandeau vert avec un dessin de casque et une étiquette cadeau, puis un tableau de prix et une grille de caractéristiques.">
+<meta name="claude:search" content="Page de liste de Noël qui présente le casque Xbox comme idée de cadeau, avec la photo du casque sur fond noir, de la neige qui tombe et une lueur verte. On compare les prix relevés chez plusieurs vendeurs, on lit les caractéristiques en cartes animées et on note son envie. Style sombre façon page produit de console.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: joyeux et clair, une page « liste au Père Noël » qui reste précise sur les prix.
-IDEA: une étiquette cadeau accrochée à l'arceau du casque, comme sous le sapin.
-PICTURE: grand casque dessiné en SVG sur le vert Xbox, molettes, LED, étiquette rouge.
-COLOUR and TYPE: vert Xbox #107c10 dominant, noir carbone en support, rouge ruban en accent ; Outfit + Inter.
-LAYOUT: bandeau héros plein écran, barre de liens, prix, caractéristiques, avis, envie, sources.
+VOICE: une vitrine de Noël, sombre et brillante, mais simple à lire : une idée par bloc.
+IDEA: le casque posé dans une vitrine noire, éclairé par une lueur verte, sous la neige.
+PICTURE: la vraie photo du casque, qui flotte doucement, halo vert pulsé, flocons qui tombent.
+COLOUR and TYPE: noir profond, vert Xbox #107c10 / #3bd13b en lumière, rouge ruban en touche ; Outfit + Inter.
+LAYOUT: héros photo + 3 chiffres clés, prix en cartes, caractéristiques, pour/contre, envie, sources.
 */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d100e);--ink:light-dark(#121512,#eef3ee);--soft:light-dark(#4a524a,#a9b5a9);
---line:light-dark(#dfe5df,#253025);--card:light-dark(#f3f7f2,#151b16);
---g:#107c10;--g2:light-dark(#0c5f0c,#0a4d0a);--gl:light-dark(#e3f2e1,#12301a);--red:#d62a2a;--gold:#f2c14e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#050605;--bg2:#0d100d;--card:#121612;--line:#232a23;--ink:#f1f5f1;--soft:#a3ada3;
+--g:#107c10;--gl:#3bd13b;--red:#e03a3a;--gold:#f2c14e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
-h3{font-size:19px}
+h2{font-size:clamp(30px,4.4vw,46px)}
+h3{font-size:20px}
 a{color:inherit}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.lead{color:var(--soft);max-width:62ch;margin:0 0 24px}
-.nowrap{white-space:nowrap}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--soft);max-width:60ch;margin:10px 0 28px;font-size:17px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--gl);margin-bottom:12px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gl);box-shadow:0 0 12px var(--gl)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* Héros */
-.hero{background:var(--g);color:#fff;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:radial-gradient(circle at 20px 0,transparent 19px,var(--bg) 20px) 0 0/40px 40px repeat-x}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-bottom:30px}
-.kicker{display:inline-block;background:rgba(255,255,255,.16);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:18px}
-.hero h1{font-size:clamp(40px,6vw,64px);font-weight:800}
-.hero p{font-size:17px;max-width:46ch;color:#e6f4e6;margin:18px 0 24px}
-.best{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.pill{background:#fff;color:#0b3d0b;border-radius:16px;padding:12px 18px;display:grid;line-height:1.2}
-.pill b{font:800 clamp(28px,4vw,38px)/1 Outfit,sans-serif}
-.pill small{font-size:13px;color:#3d5a3d}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-size:16px}
-.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.art{position:relative;aspect-ratio:10/9;width:100%}
-.art svg{position:absolute;inset:0;width:100%;height:100%}
-.tag{transform-origin:292px 70px;animation:sway 4s ease-in-out infinite}
-@keyframes sway{50%{transform:rotate(-5deg)}}
-@media(prefers-reduced-motion:reduce){.tag{animation:none}}
+.hero{position:relative;overflow:hidden;text-align:center;padding-bottom:clamp(24px,4vw,48px)}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.hero .wrap{position:relative;z-index:1}
+.kicker{display:inline-block;border:1px solid #2f3a2f;background:#0f150f;border-radius:99px;padding:7px 16px;font-weight:600;font-size:14px;margin-bottom:18px}
+.kicker b{color:var(--red)}
+.hero h1{font-size:clamp(44px,8vw,92px);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(90deg,#fff 0%,#9df59d 45%,#fff 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.hero p.sub{color:var(--soft);font-size:clamp(16px,2vw,19px);max-width:52ch;margin:16px auto 0}
+.stage{position:relative;max-width:980px;margin:clamp(8px,2vw,20px) auto 0;aspect-ratio:1084/609}
+.halo{position:absolute;z-index:0;pointer-events:none;left:50%;top:50%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(59,209,59,.55),rgba(16,124,16,.25) 45%,transparent 70%);filter:blur(10px);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}}
+.stage img{position:relative;display:block;width:100%;height:100%;object-fit:cover;
+ -webkit-mask-image:radial-gradient(ellipse 46% 58% at 50% 52%,#000 45%,transparent 92%);mask-image:radial-gradient(ellipse 46% 58% at 50% 52%,#000 45%,transparent 92%);
+ animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.tag{position:absolute;right:14%;top:14%;z-index:3;background:var(--red);color:#fff;font:800 16px/1.1 Outfit,sans-serif;padding:12px 14px 10px;border-radius:8px 8px 12px 12px;transform-origin:50% -30px;animation:sway 3.5s ease-in-out infinite;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.tag::before{content:"";position:absolute;left:50%;top:-30px;height:30px;border-left:2px solid var(--gold)}
+.tag::after{content:"";position:absolute;left:50%;top:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff}
+.tag span{display:block;margin-top:8px}
+@keyframes sway{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;margin:clamp(8px,2vw,16px) auto 0;position:relative;z-index:3}
+.key{background:rgba(18,22,18,.85);border:1px solid var(--line);border-radius:18px;padding:16px 12px;backdrop-filter:blur(6px)}
+.key b{display:block;font:800 clamp(26px,4vw,40px)/1 Outfit,sans-serif;color:#fff;white-space:nowrap}
+.key small{color:var(--soft);font-size:14px}
+.key.hl{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 30px rgba(59,209,59,.25)}
+.key.hl b{color:var(--gl)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;margin-top:24px;border-radius:99px;background:var(--g);color:#fff;font-weight:600;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(16,124,16,.5)}
 
 /* Navigation */
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.links{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto;overflow-x:auto}
-.links a{flex:none;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center}
-.links a:hover{background:var(--gl)}
+nav{position:sticky;top:0;z-index:10;background:rgba(5,6,5,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.links{display:flex;gap:4px;justify-content:center;padding:8px 16px;overflow-x:auto}
+.links a{flex:none;text-decoration:none;font-weight:600;font-size:15px;padding:0 14px;min-height:44px;display:flex;align-items:center;border-radius:99px;color:var(--soft);transition:color .2s,background .2s}
+.links a:hover,.links a.on{color:#fff;background:#172017}
+
+/* Apparition au scroll */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
 
 /* Prix */
-table{width:100%;border-collapse:collapse}
-th,td{padding:14px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-size:13px;color:var(--soft);font-weight:600}
-td.num,th.num{text-align:right;white-space:nowrap}
-.price{font:700 20px Outfit,sans-serif}
-.shop{font-weight:600}
-.muted{color:var(--soft);font-size:14px}
-tr.top{background:var(--gl)}
-.badge{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--g);color:#fff;margin-left:6px;white-space:nowrap}
-.badge.occ{background:var(--gold);color:#3a2a00}
-.badge.no{background:var(--line);color:var(--ink)}
-.go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--g);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
-.note{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--card);font-size:15px;color:var(--soft)}
-.bars{display:grid;gap:8px;margin:24px 0 8px;max-width:640px}
-.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
-.bar i{display:block;height:14px;border-radius:7px;background:var(--g)}
-.bar i.o{background:var(--gold)}
-.bar span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:10px;align-content:start;transition:transform .25s,border-color .25s}
+.pc:hover{transform:translateY(-4px);border-color:#3a473a}
+.pc.best{border-color:var(--g);background:linear-gradient(160deg,#143214,#0f170f 60%);box-shadow:0 0 40px rgba(59,209,59,.18)}
+.pc .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pc .shop{font:700 19px Outfit,sans-serif}
+.badge{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#222a22;color:var(--soft)}
+.badge.new{background:var(--g);color:#fff}
+.badge.occ{background:var(--gold);color:#2e2200}
+.pc .price{font:800 38px/1 Outfit,sans-serif;white-space:nowrap}
+.pc .price.none{font-size:20px;color:var(--soft);font-weight:600}
+.meter{height:8px;border-radius:4px;background:#1d241d;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--g),var(--gl));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.meter i.o{background:linear-gradient(90deg,#b8901f,var(--gold))}
+.pc .when{color:var(--soft);font-size:14px}
+.pc a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid #344034;text-decoration:none;font-weight:600;transition:background .2s}
+.pc a:hover{background:#1b261b}
+.pc.best a{background:var(--g);border-color:var(--g);color:#fff}
+.crown{position:absolute;top:-12px;left:20px;background:var(--gl);color:#052005;font-weight:700;font-size:13px;padding:3px 12px;border-radius:99px}
+.note{margin-top:20px;padding:14px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);color:var(--soft);font-size:15px}
 
 /* Caractéristiques */
-.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.spec{background:var(--card);border-radius:16px;padding:18px 18px 16px;display:grid;gap:6px;align-content:start}
-.spec svg{width:34px;height:34px;color:var(--g)}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.spec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:8px;align-content:start;transition:transform .25s,border-color .25s}
+.spec:hover{transform:translateY(-4px);border-color:var(--g)}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#132613;color:var(--gl)}
+.ico svg{width:28px;height:28px}
 .spec b{font:700 24px/1.1 Outfit,sans-serif}
 .spec p{margin:0;color:var(--soft);font-size:15px}
 
-/* Avis */
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.list{background:var(--card);border-radius:16px;padding:20px}
-.list ul{margin:12px 0 0;padding-left:20px}
-.list li{margin-bottom:8px}
+/* Pour / contre */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.list ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.list li::before{content:"✓";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:13px;margin-top:1px}
+.list.warn li::before{content:"!";background:var(--gold);color:#2e2200}
 
 /* Envie */
-.wish{background:var(--g2);color:#fff}
-.choices{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-.choice{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+.wish{background:radial-gradient(ellipse at 50% 0,#164216,#0a1a0a 70%);text-align:center}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0}
+.choice{min-height:52px;padding:0 22px;border-radius:99px;border:1px solid #3c5a3c;background:rgba(255,255,255,.04);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
+.choice:hover{transform:scale(1.04)}
 .choice[aria-pressed=true]{background:#fff;color:#0b3d0b;border-color:#fff}
-.wish textarea{width:100%;max-width:640px;min-height:90px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.15);color:#fff;font:16px Inter,sans-serif;padding:12px}
-.wish textarea::placeholder{color:#cfe6cf}
-#msg{min-height:1.5em;margin-top:10px;font-weight:600}
+.wish label{display:block;font-weight:600;margin-bottom:8px}
+.wish textarea{width:100%;max-width:600px;min-height:96px;border-radius:16px;border:1px solid #3c5a3c;background:rgba(0,0,0,.3);color:#fff;font:16px Inter,sans-serif;padding:14px}
+.wish textarea::placeholder{color:#9fbf9f}
+#msg{min-height:1.6em;margin-top:12px;font-weight:600;color:var(--gl)}
+.burst{position:fixed;pointer-events:none;z-index:50;width:10px;height:10px;border-radius:2px;animation:pop 1s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 
-footer{color:var(--soft);font-size:14px}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
 footer ul{padding-left:18px}
 
-@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}.art{max-width:420px;margin:0 auto;width:100%}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td.num{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}.bar{grid-template-columns:7em minmax(0,1fr) 5em}}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.tag{right:6%;top:6%;font-size:13px;padding:10px 10px 8px}}
+@media(max-width:520px){.keys{gap:8px}.key{padding:12px 6px}.key small{font-size:13px}.links{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <header class="hero band">
-  <div class="wrap hgrid">
-    <div>
-      <span class="kicker">Ma liste de Noël 2026</span>
-      <h1>Le casque sans fil Xbox</h1>
-      <p>Édition 2024, avec son spatial Dolby Atmos inclus, jusqu'à 20 heures d'autonomie et un micro qui se coupe tout seul quand je ne parle pas. Parfait pour jouer sur la Xbox ou sur PC.</p>
-      <div class="best">
-        <div class="pill"><small>Meilleur prix neuf relevé</small><b id="bestPrice">…</b><small id="bestShop"></small></div>
-        <a class="btn" href="#prix">Comparer les prix</a>
-      </div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="kicker">Ma liste de Noël <b>2026</b></span>
+    <h1><span>Casque sans fil Xbox</span></h1>
+    <p class="sub">Le casque officiel de la Xbox : son spatial Dolby Atmos, jusqu'à 20 heures d'autonomie et un micro qui se coupe tout seul.</p>
+    <div class="stage">
+      <div class="halo"></div>
+      <img src="casque.jpg" alt="Le casque Xbox noir, avec son micro, sur fond noir" width="1084" height="609">
+      <div class="tag" aria-hidden="true">Pour<span>Noël</span></div>
     </div>
-    <div class="art" aria-hidden="true">
-      <svg viewBox="0 0 400 360">
-        <defs>
-          <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f3c"/><stop offset="1" stop-color="#111412"/></linearGradient>
-          <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d322f"/><stop offset="1" stop-color="#151816"/></linearGradient>
-          <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7ee07e" stop-opacity=".55"/><stop offset="1" stop-color="#7ee07e" stop-opacity="0"/></radialGradient>
-          <g id="flake"><path d="M0-7V7M-6-3.5 6 3.5M-6 3.5 6-3.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>
-          <g id="cupG">
-            <rect x="-48" y="-70" width="96" height="140" rx="44" fill="#0a0c0b" opacity=".35" transform="translate(6 10)"/>
-            <rect x="-48" y="-70" width="96" height="140" rx="44" fill="url(#cup)"/>
-            <rect x="-40" y="-62" width="80" height="124" rx="38" fill="none" stroke="#5a615c" stroke-width="2"/>
-            <circle r="30" fill="#1b1f1c" stroke="#4b524d" stroke-width="3"/>
-            <circle r="30" fill="none" stroke="#6b736d" stroke-width="2" stroke-dasharray="2 5"/>
-            <circle r="12" fill="#262b28"/>
-            <path d="M-30-46a50 50 0 0 1 40-10" stroke="#8d968f" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
-          </g>
-        </defs>
-        <circle cx="200" cy="190" r="170" fill="url(#glow)"/>
-        <use href="#flake" x="40" y="60" opacity=".6"/><use href="#flake" x="360" y="40" opacity=".5"/>
-        <use href="#flake" x="370" y="250" opacity=".4"/><use href="#flake" x="30" y="290" opacity=".5"/>
-        <use href="#flake" x="90" y="20" opacity=".35"/><use href="#flake" x="330" y="330" opacity=".35"/>
-        <ellipse cx="200" cy="336" rx="150" ry="12" fill="#063806" opacity=".45"/>
-        <path d="M82 210V160a118 118 0 0 1 236 0v50" fill="none" stroke="url(#band)" stroke-width="30" stroke-linecap="round"/>
-        <path d="M100 150a100 100 0 0 1 200 0" fill="none" stroke="#4a514c" stroke-width="3" stroke-linecap="round"/>
-        <path d="M112 128a92 92 0 0 1 60-58" fill="none" stroke="#9aa39c" stroke-width="4" stroke-linecap="round" opacity=".5"/>
-        <use href="#cupG" x="82" y="240"/>
-        <use href="#cupG" x="318" y="240"/>
-        <circle cx="68" cy="296" r="4" fill="#7ee07e"/>
-        <g class="tag">
-          <path d="M292 70 C300 100 300 120 296 140" fill="none" stroke="#f2c14e" stroke-width="3"/>
-          <g transform="translate(296 140) rotate(8)">
-            <rect x="-30" y="12" width="60" height="70" rx="8" fill="#d62a2a"/>
-            <path d="M-30 12 0-4 30 12z" fill="#d62a2a"/>
-            <circle cx="0" cy="10" r="5" fill="#fff"/>
-            <text x="0" y="44" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="800" font-size="15">Pour</text>
-            <text x="0" y="64" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="800" font-size="15">Noël</text>
-          </g>
-        </g>
-      </svg>
+    <div class="keys">
+      <div class="key"><b data-count="20" data-suf=" h">20 h</b><small>d'autonomie</small></div>
+      <div class="key hl"><b id="bestKey">96,99 €</b><small>meilleur prix neuf</small></div>
+      <div class="key"><b>Atmos</b><small>son 3D inclus</small></div>
     </div>
+    <a class="cta" href="#prix">Voir où l'acheter ↓</a>
   </div>
 </header>
 
@@ -169,51 +159,47 @@ footer ul{padding-left:18px}
 </div></nav>
 
 <section id="prix" class="band"><div class="wrap">
-  <h2>Où l'acheter, et à quel prix</h2>
-  <p class="lead">Prix relevés sur les sites des vendeurs et sur un comparateur. Ils bougent souvent en décembre, surtout pendant les promos : il faut vérifier sur le site avant d'acheter.</p>
-  <div class="bars" id="bars"></div>
-  <table class="stack">
-    <thead><tr><th>Vendeur</th><th class="num">Prix</th><th>État</th><th>Relevé</th><th></th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <p class="note">Je n'ai pas trouvé de prix affiché pour Boulanger, Darty et Micromania : leurs liens ouvrent directement la recherche du casque sur leur site, pour comparer en un clic.</p>
+  <div class="rv"><span class="eyebrow">Comparatif</span><h2>Où l'acheter, et à quel prix</h2>
+  <p class="lead">Du moins cher au plus cher. La barre montre le prix comparé au plus élevé. Les prix bougent souvent en décembre : vérifie sur le site avant d'acheter.</p></div>
+  <div class="prices" id="prices"></div>
+  <p class="note rv">Boulanger, Darty et Micromania n'affichaient pas de prix quand j'ai cherché : le bouton ouvre directement la recherche du casque sur leur site.</p>
 </div></section>
 
-<section id="caracteristiques" class="band" style="background:var(--card)"><div class="wrap">
-  <h2>Ses caractéristiques</h2>
-  <p class="lead">Ce qui change par rapport au premier modèle de 2021 : plus d'autonomie, Bluetooth plus récent et Dolby Atmos inclus sans payer en plus.</p>
+<section id="caracteristiques" class="band" style="background:var(--bg2)"><div class="wrap">
+  <div class="rv"><span class="eyebrow">Fiche technique</span><h2>Ce qu'il sait faire</h2>
+  <p class="lead">Les 8 choses à retenir, expliquées simplement.</p></div>
   <div class="specs" id="specs"></div>
 </div></section>
 
 <section id="avis" class="band"><div class="wrap">
-  <h2>Pourquoi c'est un bon cadeau</h2>
-  <p class="lead">Ce qu'en disent les tests, en bref.</p>
-  <div class="two">
-    <div class="list"><h3>Les points forts</h3><ul>
+  <div class="rv"><span class="eyebrow">Avis des tests</span><h2>Pourquoi c'est un bon cadeau</h2></div>
+  <div class="two" style="margin-top:28px">
+    <div class="list rv"><h3>Les points forts</h3><ul>
       <li>Se connecte directement à la Xbox, sans dongle ni câble.</li>
-      <li>Xbox et téléphone en même temps grâce au Bluetooth : musique ou appel pendant la partie.</li>
-      <li>Molettes sur les oreillettes : volume d'un côté, équilibre jeu / chat de l'autre.</li>
-      <li>Dolby Atmos, Windows Sonic et DTS Headphone:X pour entendre d'où viennent les pas.</li>
-      <li>Jusqu'à 20 heures d'autonomie, recharge en USB-C.</li>
+      <li>Xbox et téléphone en même temps : musique ou appel pendant la partie.</li>
+      <li>Molettes sur les oreillettes : volume d'un côté, jeu / chat de l'autre.</li>
+      <li>Son spatial pour entendre d'où viennent les pas.</li>
+      <li>Confortable pour de longues sessions.</li>
     </ul></div>
-    <div class="list"><h3>À savoir</h3><ul>
-      <li>Un peu plus cher que le modèle 2021 à sa sortie.</li>
-      <li>Si on a déjà le casque de 2021, le changement n'est pas indispensable selon les tests.</li>
-      <li>Pas fait pour la PlayStation : il est pensé pour Xbox et PC Windows.</li>
-      <li>Les prix varient beaucoup selon le vendeur : comparer avant d'acheter.</li>
+    <div class="list warn rv"><h3>À savoir avant d'acheter</h3><ul>
+      <li>Un peu plus cher que le modèle de 2021 à sa sortie.</li>
+      <li>Si on a déjà le casque de 2021, changer n'est pas indispensable.</li>
+      <li>Pensé pour Xbox et PC Windows, pas pour la PlayStation.</li>
+      <li>Les prix varient selon le vendeur : comparer avant.</li>
     </ul></div>
   </div>
 </div></section>
 
-<section id="envie" class="band wish"><div class="wrap">
+<section id="envie" class="band wish"><div class="wrap rv">
+  <span class="eyebrow">Ma liste</span>
   <h2>Est-ce que je le veux vraiment ?</h2>
-  <p style="color:#d8eed8;max-width:60ch;margin:8px 0 0">Choisis ton niveau d'envie et note une idée (couleur, vendeur préféré, qui l'offre…). C'est gardé dans ce navigateur seulement.</p>
+  <p class="lead" style="margin-inline:auto">Choisis ton niveau d'envie et écris un petit mot. C'est gardé dans ce navigateur seulement.</p>
   <div class="choices" role="group" aria-label="Niveau d'envie">
-    <button class="btn choice" data-v="3" aria-pressed="false">Je le veux trop</button>
-    <button class="btn choice" data-v="2" aria-pressed="false">Peut-être</button>
-    <button class="btn choice" data-v="1" aria-pressed="false">Pas sûr</button>
+    <button class="choice" data-v="3" aria-pressed="false">Je le veux trop</button>
+    <button class="choice" data-v="2" aria-pressed="false">Peut-être</button>
+    <button class="choice" data-v="1" aria-pressed="false">Pas sûr</button>
   </div>
-  <label for="memo" style="display:block;font-weight:600;margin-bottom:6px">Mon petit mot</label>
+  <label for="memo">Mon petit mot</label>
   <textarea id="memo" placeholder="Ex. : le prendre sur Amazon si le prix reste sous 100 €"></textarea>
   <div id="msg" aria-live="polite"></div>
 </div></section>
@@ -231,30 +217,30 @@ footer ul{padding-left:18px}
 
 <script>
 {
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const shops=[
-  {n:'Amazon.fr',p:96.99,s:'neuf',d:'15 sept. 2026',u:'https://www.amazon.fr/s?k=casque+sans+fil+xbox'},
-  {n:'Fnac',p:109.99,s:'neuf',d:'août 2026',u:'https://www.fnac.com/Casque-sans-fil-Xbox-Edition-2024-Dolby-Atmos-inclus/a20889303/w-4'},
-  {n:'Fnac Occasion',p:91.97,s:'occasion',d:'port compris',u:'https://kulturegeek.fr/comparateur/produit/casques-gaming-microsoft-casque-sans-fil-xbox-2024-22295'},
-  {n:'Boutique Xbox / Microsoft',p:109.99,s:'neuf',d:'prix conseillé',u:'https://www.xbox.com/fr-FR/accessories/headsets/xbox-wireless-headset'},
-  {n:'Boulanger',p:null,s:'neuf',d:'',u:'https://www.boulanger.com/resultats?tr=casque+sans+fil+xbox'},
-  {n:'Darty',p:null,s:'neuf',d:'',u:'https://www.darty.com/nav/recherche?text=casque+sans+fil+xbox'},
-  {n:'Micromania',p:null,s:'neuf',d:'',u:'https://www.micromania.fr/search?q=casque+sans+fil+xbox'}
+  {n:'Amazon.fr',p:96.99,s:'neuf',d:'Relevé le 15 sept. 2026',u:'https://www.amazon.fr/s?k=casque+sans+fil+xbox'},
+  {n:'Fnac',p:109.99,s:'neuf',d:'Relevé en août 2026',u:'https://www.fnac.com/Casque-sans-fil-Xbox-Edition-2024-Dolby-Atmos-inclus/a20889303/w-4'},
+  {n:'Fnac Occasion',p:91.97,s:'occasion',d:'Frais de port compris',u:'https://kulturegeek.fr/comparateur/produit/casques-gaming-microsoft-casque-sans-fil-xbox-2024-22295'},
+  {n:'Boutique Xbox',p:109.99,s:'neuf',d:'Prix conseillé officiel',u:'https://www.xbox.com/fr-FR/accessories/headsets/xbox-wireless-headset'},
+  {n:'Boulanger',p:null,u:'https://www.boulanger.com/resultats?tr=casque+sans+fil+xbox'},
+  {n:'Darty',p:null,u:'https://www.darty.com/nav/recherche?text=casque+sans+fil+xbox'},
+  {n:'Micromania',p:null,u:'https://www.micromania.fr/search?q=casque+sans+fil+xbox'}
 ];
 const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const priced=shops.filter(s=>s.p!=null).sort((a,b)=>a.p-b.p);
-const rest=shops.filter(s=>s.p==null);
-const bestNew=priced.find(s=>s.s==='neuf');
+const best=priced.find(s=>s.s==='neuf');
 const max=Math.max(...priced.map(s=>s.p));
-document.getElementById('bestPrice').textContent=eur(bestNew.p);
-document.getElementById('bestShop').textContent='chez '+bestNew.n;
-document.getElementById('bars').innerHTML=priced.map(s=>`<div class="bar"><span>${s.n}</span><i class="${s.s==='occasion'?'o':''}" style="width:${(s.p/max*100).toFixed(1)}%"></i><span>${eur(s.p)}</span></div>`).join('');
-document.getElementById('rows').innerHTML=[...priced,...rest].map(s=>{
-  const top=s===bestNew;
-  const state=s.p==null?'<span class="badge no">à vérifier</span>':s.s==='occasion'?'<span class="badge occ">occasion</span>':'neuf';
-  return `<tr class="${top?'top':''}"><td><span class="shop">${s.n}</span>${top?'<span class="badge">le moins cher</span>':''}</td>
-  <td class="num">${s.p==null?'<span class="muted">non affiché</span>':`<span class="price">${eur(s.p)}</span>`}</td>
-  <td>${state}</td><td class="muted">${s.d||'—'}</td>
-  <td class="num"><a class="go" href="${s.u}" target="_blank" rel="noopener">${s.p==null?'Chercher':'Voir l’offre'}</a></td></tr>`;
+document.getElementById('bestKey').textContent=eur(best.p);
+document.getElementById('prices').innerHTML=[...priced,...shops.filter(s=>s.p==null)].map((s,i)=>{
+  const b=s===best;
+  const badge=s.p==null?'<span class="badge">à vérifier</span>':s.s==='occasion'?'<span class="badge occ">occasion</span>':'<span class="badge new">neuf</span>';
+  return `<div class="pc rv${b?' best':''}" style="transition-delay:${i*70}ms">${b?'<span class="crown">Le moins cher en neuf</span>':''}
+  <div class="top"><span class="shop">${s.n}</span>${badge}</div>
+  ${s.p==null?'<div class="price none">Prix non affiché</div>':`<div class="price" data-p="${s.p}">${eur(s.p)}</div>
+  <div class="meter"><i class="${s.s==='occasion'?'o':''}" data-w="${(s.p/max*100).toFixed(1)}"></i></div>
+  <div class="when">${s.d}</div>`}
+  <a href="${s.u}" target="_blank" rel="noopener">${s.p==null?'Chercher sur le site':'Voir l’offre'} →</a></div>`;
 }).join('');
 
 const ic={
@@ -268,26 +254,54 @@ const ic={
   link:'<path d="M13 19l6-6M11 14l-3 3a4 4 0 0 0 6 6l3-3M21 18l3-3a4 4 0 0 0-6-6l-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
 };
 const specs=[
-  ['bat','Jusqu’à 20 h','d’autonomie par charge. 30 minutes de recharge donnent environ 4 heures de jeu.'],
-  ['bt','Bluetooth 5.3','au lieu du 4.2 sur l’ancien modèle, pour le téléphone ou le PC.'],
-  ['link','Double connexion','Xbox et Bluetooth en même temps : jeu et musique ou appel ensemble.'],
-  ['snd','Son spatial','Dolby Atmos inclus sans frais, plus Windows Sonic et DTS Headphone:X.'],
-  ['mic','Micro intelligent','Coupure automatique quand tu ne parles pas, et isolation de la voix.'],
-  ['dial','Deux molettes','Sur les oreillettes : volume général et équilibre entre son du jeu et chat.'],
-  ['plug','USB-C','Pour recharger, et pour jouer en filaire sur PC Windows.'],
+  ['bat','Jusqu’à 20 h','Sur une charge. Et 30 minutes de recharge donnent environ 4 heures de jeu.'],
+  ['snd','Son 3D','Dolby Atmos inclus sans payer en plus, ainsi que Windows Sonic et DTS Headphone:X.'],
+  ['mic','Micro malin','Il se coupe tout seul quand tu ne parles pas et isole ta voix du bruit autour.'],
+  ['dial','2 molettes','Tourne l’oreillette : volume d’un côté, équilibre jeu / chat de l’autre.'],
+  ['bt','Bluetooth 5.3','Plus récent que le 4.2 de l’ancien modèle, pour le téléphone ou le PC.'],
+  ['link','Double connexion','Branché à la Xbox et au téléphone en même temps.'],
+  ['plug','USB-C','Pour recharger, et pour jouer avec un câble sur PC Windows.'],
   ['game','Compatible','Xbox Series X|S, Xbox One, PC Windows 10/11 et téléphones en Bluetooth.']
 ];
-document.getElementById('specs').innerHTML=specs.map(([i,t,d])=>`<div class="spec"><svg viewBox="0 0 32 32" aria-hidden="true">${ic[i]}</svg><b>${t}</b><p>${d}</p></div>`).join('');
+document.getElementById('specs').innerHTML=specs.map(([i,t,d],k)=>`<div class="spec rv" style="transition-delay:${(k%4)*80}ms"><div class="ico"><svg viewBox="0 0 32 32" aria-hidden="true">${ic[i]}</svg></div><b>${t}</b><p>${d}</p></div>`).join('');
 
+/* Apparition au défilement + barres + compteurs */
+const countUp=el=>{const end=+el.dataset.p;if(reduce||!end)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1000),e=1-(1-k)**3;el.textContent=eur(end*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target;el.classList.add('in');
+  const m=el.querySelector('.meter i');if(m)m.style.width=m.dataset.w+'%';
+  const p=el.querySelector('.price[data-p]');if(p)countUp(p);
+  io.unobserve(el)}},{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* Lien actif dans le menu */
+const navLinks=[...document.querySelectorAll('.links a')];
+const navIo=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section[id],footer[id]').forEach(s=>navIo.observe(s));
+
+/* Neige */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],W=0,H=0,run=true;
+const size=()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+  fl=Array.from({length:Math.round(W/12)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.6,s:Math.random()*.6+.3,w:Math.random()*Math.PI*2}))};
+const draw=()=>{cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.8)';
+  for(const f of fl){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>H){f.y=-4;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  if(run)requestAnimationFrame(draw)};
+const snowRo=new ResizeObserver(size);snowRo.observe(cv);size();
+if(!reduce)draw();else{cx.fillStyle='rgba(255,255,255,.6)';fl.forEach(f=>{cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()})}
+const heroIo=new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting&&!reduce;if(run&&!was)draw()});heroIo.observe(cv);
+
+/* Envie */
 const K='casque-xbox-envie';
 let st={v:null,m:''};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const btns=[...document.querySelectorAll('.choice')],memo=document.getElementById('memo'),msg=document.getElementById('msg');
-const texts={3:'Noté : c’est en haut de la liste !',2:'Noté : on garde l’idée sous le coude.',1:'Noté : on verra d’autres idées.'};
+const texts={3:'Noté : il est en haut de la liste !',2:'Noté : on garde l’idée sous le coude.',1:'Noté : on cherchera d’autres idées.'};
 const show=()=>{btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(st.v))));msg.textContent=st.v?texts[st.v]:''};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const confetti=b=>{if(reduce)return;const r=b.getBoundingClientRect();const cols=['#3bd13b','#e03a3a','#f2c14e','#ffffff'];
+  for(let i=0;i<24;i++){const d=document.createElement('i');d.className='burst';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';d.style.background=cols[i%4];
+    const a=Math.random()*Math.PI*2,v=60+Math.random()*90;d.style.setProperty('--x',Math.cos(a)*v+'px');d.style.setProperty('--y',(Math.sin(a)*v-40)+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}};
 memo.value=st.m;show();
-btns.forEach(b=>b.addEventListener('click',()=>{st.v=st.v===b.dataset.v?null:b.dataset.v;save();show()}));
+btns.forEach(b=>b.addEventListener('click',()=>{st.v=st.v===b.dataset.v?null:b.dataset.v;save();show();if(st.v==='3')confetti(b)}));
 memo.addEventListener('input',()=>{st.m=memo.value;save()});
 }
 </script>

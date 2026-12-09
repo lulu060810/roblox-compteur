@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casque sans fil Xbox</title>
+<meta name="claude:search" content="Page de liste de Noël qui présente le casque sans fil Xbox (édition 2024) comme idée de cadeau. On y compare les prix relevés chez plusieurs vendeurs, on lit les caractéristiques techniques et on note son envie. Grand bandeau vert avec un dessin de casque et une étiquette cadeau, puis un tableau de prix et une grille de caractéristiques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: joyeux et clair, une page « liste au Père Noël » qui reste précise sur les prix.
+IDEA: une étiquette cadeau accrochée à l'arceau du casque, comme sous le sapin.
+PICTURE: grand casque dessiné en SVG sur le vert Xbox, molettes, LED, étiquette rouge.
+COLOUR and TYPE: vert Xbox #107c10 dominant, noir carbone en support, rouge ruban en accent ; Outfit + Inter.
+LAYOUT: bandeau héros plein écran, barre de liens, prix, caractéristiques, avis, envie, sources.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d100e);--ink:light-dark(#121512,#eef3ee);--soft:light-dark(#4a524a,#a9b5a9);
+--line:light-dark(#dfe5df,#253025);--card:light-dark(#f3f7f2,#151b16);
+--g:#107c10;--g2:light-dark(#0c5f0c,#0a4d0a);--gl:light-dark(#e3f2e1,#12301a);--red:#d62a2a;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+h3{font-size:19px}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);max-width:62ch;margin:0 0 24px}
+.nowrap{white-space:nowrap}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Héros */
+.hero{background:var(--g);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:radial-gradient(circle at 20px 0,transparent 19px,var(--bg) 20px) 0 0/40px 40px repeat-x}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-bottom:30px}
+.kicker{display:inline-block;background:rgba(255,255,255,.16);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:18px}
+.hero h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+.hero p{font-size:17px;max-width:46ch;color:#e6f4e6;margin:18px 0 24px}
+.best{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pill{background:#fff;color:#0b3d0b;border-radius:16px;padding:12px 18px;display:grid;line-height:1.2}
+.pill b{font:800 clamp(28px,4vw,38px)/1 Outfit,sans-serif}
+.pill small{font-size:13px;color:#3d5a3d}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-size:16px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.art{position:relative;aspect-ratio:10/9;width:100%}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{transform-origin:292px 70px;animation:sway 4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.tag{animation:none}}
+
+/* Navigation */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.links{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto;overflow-x:auto}
+.links a{flex:none;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.links a:hover{background:var(--gl)}
+
+/* Prix */
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.price{font:700 20px Outfit,sans-serif}
+.shop{font-weight:600}
+.muted{color:var(--soft);font-size:14px}
+tr.top{background:var(--gl)}
+.badge{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--g);color:#fff;margin-left:6px;white-space:nowrap}
+.badge.occ{background:var(--gold);color:#3a2a00}
+.badge.no{background:var(--line);color:var(--ink)}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--g);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
+.note{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--card);font-size:15px;color:var(--soft)}
+.bars{display:grid;gap:8px;margin:24px 0 8px;max-width:640px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--g)}
+.bar i.o{background:var(--gold)}
+.bar span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+
+/* Caractéristiques */
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.spec{background:var(--card);border-radius:16px;padding:18px 18px 16px;display:grid;gap:6px;align-content:start}
+.spec svg{width:34px;height:34px;color:var(--g)}
+.spec b{font:700 24px/1.1 Outfit,sans-serif}
+.spec p{margin:0;color:var(--soft);font-size:15px}
+
+/* Avis */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.list{background:var(--card);border-radius:16px;padding:20px}
+.list ul{margin:12px 0 0;padding-left:20px}
+.list li{margin-bottom:8px}
+
+/* Envie */
+.wish{background:var(--g2);color:#fff}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.choice{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+.choice[aria-pressed=true]{background:#fff;color:#0b3d0b;border-color:#fff}
+.wish textarea{width:100%;max-width:640px;min-height:90px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.15);color:#fff;font:16px Inter,sans-serif;padding:12px}
+.wish textarea::placeholder{color:#cfe6cf}
+#msg{min-height:1.5em;margin-top:10px;font-weight:600}
+
+footer{color:var(--soft);font-size:14px}
+footer ul{padding-left:18px}
+
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}.art{max-width:420px;margin:0 auto;width:100%}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td.num{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}.bar{grid-template-columns:7em minmax(0,1fr) 5em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap hgrid">
+    <div>
+      <span class="kicker">Ma liste de Noël 2026</span>
+      <h1>Le casque sans fil Xbox</h1>
+      <p>Édition 2024, avec son spatial Dolby Atmos inclus, jusqu'à 20 heures d'autonomie et un micro qui se coupe tout seul quand je ne parle pas. Parfait pour jouer sur la Xbox ou sur PC.</p>
+      <div class="best">
+        <div class="pill"><small>Meilleur prix neuf relevé</small><b id="bestPrice">…</b><small id="bestShop"></small></div>
+        <a class="btn" href="#prix">Comparer les prix</a>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 400 360">
+        <defs>
+          <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f3c"/><stop offset="1" stop-color="#111412"/></linearGradient>
+          <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d322f"/><stop offset="1" stop-color="#151816"/></linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7ee07e" stop-opacity=".55"/><stop offset="1" stop-color="#7ee07e" stop-opacity="0"/></radialGradient>
+          <g id="flake"><path d="M0-7V7M-6-3.5 6 3.5M-6 3.5 6-3.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>
+          <g id="cupG">
+            <rect x="-48" y="-70" width="96" height="140" rx="44" fill="#0a0c0b" opacity=".35" transform="translate(6 10)"/>
+            <rect x="-48" y="-70" width="96" height="140" rx="44" fill="url(#cup)"/>
+            <rect x="-40" y="-62" width="80" height="124" rx="38" fill="none" stroke="#5a615c" stroke-width="2"/>
+            <circle r="30" fill="#1b1f1c" stroke="#4b524d" stroke-width="3"/>
+            <circle r="30" fill="none" stroke="#6b736d" stroke-width="2" stroke-dasharray="2 5"/>
+            <circle r="12" fill="#262b28"/>
+            <path d="M-30-46a50 50 0 0 1 40-10" stroke="#8d968f" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+          </g>
+        </defs>
+        <circle cx="200" cy="190" r="170" fill="url(#glow)"/>
+        <use href="#flake" x="40" y="60" opacity=".6"/><use href="#flake" x="360" y="40" opacity=".5"/>
+        <use href="#flake" x="370" y="250" opacity=".4"/><use href="#flake" x="30" y="290" opacity=".5"/>
+        <use href="#flake" x="90" y="20" opacity=".35"/><use href="#flake" x="330" y="330" opacity=".35"/>
+        <ellipse cx="200" cy="336" rx="150" ry="12" fill="#063806" opacity=".45"/>
+        <path d="M82 210V160a118 118 0 0 1 236 0v50" fill="none" stroke="url(#band)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M100 150a100 100 0 0 1 200 0" fill="none" stroke="#4a514c" stroke-width="3" stroke-linecap="round"/>
+        <path d="M112 128a92 92 0 0 1 60-58" fill="none" stroke="#9aa39c" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+        <use href="#cupG" x="82" y="240"/>
+        <use href="#cupG" x="318" y="240"/>
+        <circle cx="68" cy="296" r="4" fill="#7ee07e"/>
+        <g class="tag">
+          <path d="M292 70 C300 100 300 120 296 140" fill="none" stroke="#f2c14e" stroke-width="3"/>
+          <g transform="translate(296 140) rotate(8)">
+            <rect x="-30" y="12" width="60" height="70" rx="8" fill="#d62a2a"/>
+            <path d="M-30 12 0-4 30 12z" fill="#d62a2a"/>
+            <circle cx="0" cy="10" r="5" fill="#fff"/>
+            <text x="0" y="44" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="800" font-size="15">Pour</text>
+            <text x="0" y="64" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="800" font-size="15">Noël</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="links">
+  <a href="#prix">Prix</a><a href="#caracteristiques">Caractéristiques</a><a href="#avis">Pour et contre</a><a href="#envie">Mon envie</a><a href="#sources">Sources</a>
+</div></nav>
+
+<section id="prix" class="band"><div class="wrap">
+  <h2>Où l'acheter, et à quel prix</h2>
+  <p class="lead">Prix relevés sur les sites des vendeurs et sur un comparateur. Ils bougent souvent en décembre, surtout pendant les promos : il faut vérifier sur le site avant d'acheter.</p>
+  <div class="bars" id="bars"></div>
+  <table class="stack">
+    <thead><tr><th>Vendeur</th><th class="num">Prix</th><th>État</th><th>Relevé</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="note">Je n'ai pas trouvé de prix affiché pour Boulanger, Darty et Micromania : leurs liens ouvrent directement la recherche du casque sur leur site, pour comparer en un clic.</p>
+</div></section>
+
+<section id="caracteristiques" class="band" style="background:var(--card)"><div class="wrap">
+  <h2>Ses caractéristiques</h2>
+  <p class="lead">Ce qui change par rapport au premier modèle de 2021 : plus d'autonomie, Bluetooth plus récent et Dolby Atmos inclus sans payer en plus.</p>
+  <div class="specs" id="specs"></div>
+</div></section>
+
+<section id="avis" class="band"><div class="wrap">
+  <h2>Pourquoi c'est un bon cadeau</h2>
+  <p class="lead">Ce qu'en disent les tests, en bref.</p>
+  <div class="two">
+    <div class="list"><h3>Les points forts</h3><ul>
+      <li>Se connecte directement à la Xbox, sans dongle ni câble.</li>
+      <li>Xbox et téléphone en même temps grâce au Bluetooth : musique ou appel pendant la partie.</li>
+      <li>Molettes sur les oreillettes : volume d'un côté, équilibre jeu / chat de l'autre.</li>
+      <li>Dolby Atmos, Windows Sonic et DTS Headphone:X pour entendre d'où viennent les pas.</li>
+      <li>Jusqu'à 20 heures d'autonomie, recharge en USB-C.</li>
+    </ul></div>
+    <div class="list"><h3>À savoir</h3><ul>
+      <li>Un peu plus cher que le modèle 2021 à sa sortie.</li>
+      <li>Si on a déjà le casque de 2021, le changement n'est pas indispensable selon les tests.</li>
+      <li>Pas fait pour la PlayStation : il est pensé pour Xbox et PC Windows.</li>
+      <li>Les prix varient beaucoup selon le vendeur : comparer avant d'acheter.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="envie" class="band wish"><div class="wrap">
+  <h2>Est-ce que je le veux vraiment ?</h2>
+  <p style="color:#d8eed8;max-width:60ch;margin:8px 0 0">Choisis ton niveau d'envie et note une idée (couleur, vendeur préféré, qui l'offre…). C'est gardé dans ce navigateur seulement.</p>
+  <div class="choices" role="group" aria-label="Niveau d'envie">
+    <button class="btn choice" data-v="3" aria-pressed="false">Je le veux trop</button>
+    <button class="btn choice" data-v="2" aria-pressed="false">Peut-être</button>
+    <button class="btn choice" data-v="1" aria-pressed="false">Pas sûr</button>
+  </div>
+  <label for="memo" style="display:block;font-weight:600;margin-bottom:6px">Mon petit mot</label>
+  <textarea id="memo" placeholder="Ex. : le prendre sur Amazon si le prix reste sous 100 €"></textarea>
+  <div id="msg" aria-live="polite"></div>
+</div></section>
+
+<footer id="sources" class="band"><div class="wrap">
+  <h3>Sources</h3>
+  <ul>
+    <li><a href="https://www.xbox.com/fr-FR/accessories/headsets/xbox-wireless-headset">Page officielle du casque sans fil Xbox</a></li>
+    <li><a href="https://news.xbox.com/fr-fr/2024/10/22/plongez-au-coeur-du-jeu-levolution-du-nouveau-casque-sans-fil-xbox/">Xbox Wire FR : annonce du nouveau casque (octobre 2024)</a></li>
+    <li><a href="https://kulturegeek.fr/comparateur/produit/casques-gaming-microsoft-casque-sans-fil-xbox-2024-22295">Comparateur de prix Kulturegeek</a></li>
+    <li><a href="https://www.xboxygen.com/Tests/51085-Test-Casque-sans-fil-Xbox-2024-Une-nouvelle-version-boostee-mais-legerement-plus-chere">Test Xboxygen du casque 2024</a></li>
+  </ul>
+  <p>Page perso de liste de Noël, sans lien avec Microsoft ni avec les vendeurs. Prix relevés à titre indicatif.</p>
+</div></footer>
+
+<script>
+{
+const shops=[
+  {n:'Amazon.fr',p:96.99,s:'neuf',d:'15 sept. 2026',u:'https://www.amazon.fr/s?k=casque+sans+fil+xbox'},
+  {n:'Fnac',p:109.99,s:'neuf',d:'août 2026',u:'https://www.fnac.com/Casque-sans-fil-Xbox-Edition-2024-Dolby-Atmos-inclus/a20889303/w-4'},
+  {n:'Fnac Occasion',p:91.97,s:'occasion',d:'port compris',u:'https://kulturegeek.fr/comparateur/produit/casques-gaming-microsoft-casque-sans-fil-xbox-2024-22295'},
+  {n:'Boutique Xbox / Microsoft',p:109.99,s:'neuf',d:'prix conseillé',u:'https://www.xbox.com/fr-FR/accessories/headsets/xbox-wireless-headset'},
+  {n:'Boulanger',p:null,s:'neuf',d:'',u:'https://www.boulanger.com/resultats?tr=casque+sans+fil+xbox'},
+  {n:'Darty',p:null,s:'neuf',d:'',u:'https://www.darty.com/nav/recherche?text=casque+sans+fil+xbox'},
+  {n:'Micromania',p:null,s:'neuf',d:'',u:'https://www.micromania.fr/search?q=casque+sans+fil+xbox'}
+];
+const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const priced=shops.filter(s=>s.p!=null).sort((a,b)=>a.p-b.p);
+const rest=shops.filter(s=>s.p==null);
+const bestNew=priced.find(s=>s.s==='neuf');
+const max=Math.max(...priced.map(s=>s.p));
+document.getElementById('bestPrice').textContent=eur(bestNew.p);
+document.getElementById('bestShop').textContent='chez '+bestNew.n;
+document.getElementById('bars').innerHTML=priced.map(s=>`<div class="bar"><span>${s.n}</span><i class="${s.s==='occasion'?'o':''}" style="width:${(s.p/max*100).toFixed(1)}%"></i><span>${eur(s.p)}</span></div>`).join('');
+document.getElementById('rows').innerHTML=[...priced,...rest].map(s=>{
+  const top=s===bestNew;
+  const state=s.p==null?'<span class="badge no">à vérifier</span>':s.s==='occasion'?'<span class="badge occ">occasion</span>':'neuf';
+  return `<tr class="${top?'top':''}"><td><span class="shop">${s.n}</span>${top?'<span class="badge">le moins cher</span>':''}</td>
+  <td class="num">${s.p==null?'<span class="muted">non affiché</span>':`<span class="price">${eur(s.p)}</span>`}</td>
+  <td>${state}</td><td class="muted">${s.d||'—'}</td>
+  <td class="num"><a class="go" href="${s.u}" target="_blank" rel="noopener">${s.p==null?'Chercher':'Voir l’offre'}</a></td></tr>`;
+}).join('');
+
+const ic={
+  bat:'<path d="M5 9h20v14H5zM25 13h3v6h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 12h10v8H8z" fill="currentColor"/>',
+  bt:'<path d="M10 11l12 10-6 5V6l6 5-12 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>',
+  snd:'<path d="M5 13h5l7-6v18l-7-6H5z" fill="currentColor"/><path d="M21 11a6 6 0 0 1 0 10M24 7a11 11 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  mic:'<rect x="12" y="4" width="8" height="15" rx="4" fill="currentColor"/><path d="M8 15a8 8 0 0 0 16 0M16 23v5M11 28h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  dial:'<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M16 5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  plug:'<rect x="9" y="5" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 15v6M12 21h8v4h-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+  game:'<path d="M8 11h16a5 5 0 0 1 5 5l1 6a3 3 0 0 1-5 2l-3-3H10l-3 3a3 3 0 0 1-5-2l1-6a5 5 0 0 1 5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 14v5M7.5 16.5h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="22" cy="15" r="1.6" fill="currentColor"/><circle cx="24" cy="18.5" r="1.6" fill="currentColor"/>',
+  link:'<path d="M13 19l6-6M11 14l-3 3a4 4 0 0 0 6 6l3-3M21 18l3-3a4 4 0 0 0-6-6l-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+};
+const specs=[
+  ['bat','Jusqu’à 20 h','d’autonomie par charge. 30 minutes de recharge donnent environ 4 heures de jeu.'],
+  ['bt','Bluetooth 5.3','au lieu du 4.2 sur l’ancien modèle, pour le téléphone ou le PC.'],
+  ['link','Double connexion','Xbox et Bluetooth en même temps : jeu et musique ou appel ensemble.'],
+  ['snd','Son spatial','Dolby Atmos inclus sans frais, plus Windows Sonic et DTS Headphone:X.'],
+  ['mic','Micro intelligent','Coupure automatique quand tu ne parles pas, et isolation de la voix.'],
+  ['dial','Deux molettes','Sur les oreillettes : volume général et équilibre entre son du jeu et chat.'],
+  ['plug','USB-C','Pour recharger, et pour jouer en filaire sur PC Windows.'],
+  ['game','Compatible','Xbox Series X|S, Xbox One, PC Windows 10/11 et téléphones en Bluetooth.']
+];
+document.getElementById('specs').innerHTML=specs.map(([i,t,d])=>`<div class="spec"><svg viewBox="0 0 32 32" aria-hidden="true">${ic[i]}</svg><b>${t}</b><p>${d}</p></div>`).join('');
+
+const K='casque-xbox-envie';
+let st={v:null,m:''};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const btns=[...document.querySelectorAll('.choice')],memo=document.getElementById('memo'),msg=document.getElementById('msg');
+const texts={3:'Noté : c’est en haut de la liste !',2:'Noté : on garde l’idée sous le coude.',1:'Noté : on verra d’autres idées.'};
+const show=()=>{btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(st.v))));msg.textContent=st.v?texts[st.v]:''};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+memo.value=st.m;show();
+btns.forEach(b=>b.addEventListener('click',()=>{st.v=st.v===b.dataset.v?null:b.dataset.v;save();show()}));
+memo.addEventListener('input',()=>{st.m=memo.value;save()});
+}
+</script>
+</body>
+</html>

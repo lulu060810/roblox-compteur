@@ -162,7 +162,7 @@ footer ul{padding-left:18px}
   <div class="rv"><span class="eyebrow">Comparatif</span><h2>Où l'acheter, et à quel prix</h2>
   <p class="lead">Du moins cher au plus cher. La barre montre le prix comparé au plus élevé. Les prix bougent souvent en décembre : vérifie sur le site avant d'acheter.</p></div>
   <div class="prices" id="prices"></div>
-  <p class="note rv">Boulanger, Darty et Micromania n'affichaient pas de prix quand j'ai cherché : le bouton ouvre directement la recherche du casque sur leur site.</p>
+  <p class="note rv">Chaque bouton « Voir l'offre » ouvre la fiche du casque chez le vendeur. Pour l'occasion, choisis l'offre « Occasion » sur la fiche Fnac. Darty n'a pas de fiche claire pour ce casque (seulement des vendeurs partenaires) : le bouton ouvre leur rayon casques Xbox sans fil.</p>
 </div></section>
 
 <section id="caracteristiques" class="band" style="background:var(--bg2)"><div class="wrap">
@@ -219,13 +219,13 @@ footer ul{padding-left:18px}
 {
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const shops=[
-  {n:'Amazon.fr',p:96.99,s:'neuf',d:'Relevé le 15 sept. 2026',u:'https://www.amazon.fr/s?k=casque+sans+fil+xbox'},
+  {n:'Amazon.fr',p:96.99,s:'neuf',d:'Relevé le 15 sept. 2026',u:'https://www.amazon.fr/dp/B0DH689JGY'},
   {n:'Fnac',p:109.99,s:'neuf',d:'Relevé en août 2026',u:'https://www.fnac.com/Casque-sans-fil-Xbox-Edition-2024-Dolby-Atmos-inclus/a20889303/w-4'},
-  {n:'Fnac Occasion',p:91.97,s:'occasion',d:'Frais de port compris',u:'https://kulturegeek.fr/comparateur/produit/casques-gaming-microsoft-casque-sans-fil-xbox-2024-22295'},
+  {n:'Fnac Occasion',p:91.97,s:'occasion',d:'Frais de port compris',u:'https://www.fnac.com/Casque-sans-fil-Xbox-Edition-2024-Dolby-Atmos-inclus/a20889303/w-4'},
+  {n:'Boulanger',p:100.99,s:'neuf',d:'Prix affiché sur la fiche',u:'https://www.boulanger.com/ref/1215931'},
+  {n:'Micromania',p:109.99,s:'neuf',d:'Prix affiché sur la fiche',u:'https://www.micromania.fr/p/casque-sans-fil-xbox-dolby-atmos-inclus-145402.html'},
   {n:'Boutique Xbox',p:109.99,s:'neuf',d:'Prix conseillé officiel',u:'https://www.xbox.com/fr-FR/accessories/headsets/xbox-wireless-headset'},
-  {n:'Boulanger',p:null,u:'https://www.boulanger.com/resultats?tr=casque+sans+fil+xbox'},
-  {n:'Darty',p:null,u:'https://www.darty.com/nav/recherche?text=casque+sans+fil+xbox'},
-  {n:'Micromania',p:null,u:'https://www.micromania.fr/search?q=casque+sans+fil+xbox'}
+  {n:'Darty',p:null,u:'https://www.darty.com/nav/q/jeu-video-casque-xbox-sans-fil.html'}
 ];
 const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const priced=shops.filter(s=>s.p!=null).sort((a,b)=>a.p-b.p);
@@ -240,7 +240,7 @@ document.getElementById('prices').innerHTML=[...priced,...shops.filter(s=>s.p==n
   ${s.p==null?'<div class="price none">Prix non affiché</div>':`<div class="price" data-p="${s.p}">${eur(s.p)}</div>
   <div class="meter"><i class="${s.s==='occasion'?'o':''}" data-w="${(s.p/max*100).toFixed(1)}"></i></div>
   <div class="when">${s.d}</div>`}
-  <a href="${s.u}" target="_blank" rel="noopener">${s.p==null?'Chercher sur le site':'Voir l’offre'} →</a></div>`;
+  <a href="${s.u}" target="_blank" rel="noopener">${s.p==null?'Voir le rayon':'Voir l’offre'} →</a></div>`;
 }).join('');
 
 const ic={

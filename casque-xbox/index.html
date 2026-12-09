@@ -4,70 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casque Xbox</title>
-<meta name="claude:search" content="Page très simple pour offrir le casque Xbox à Noël : une grande photo du casque noir sur fond sombre, puis la liste des prix chez chaque magasin en gros caractères, avec un bouton pour ouvrir la fiche du casque sur le site du vendeur. Pensée pour être lue facilement par des grands-parents.">
+<meta name="claude:search" content="Page de Noël très simple pour offrir le casque Xbox : grande photo du casque noir sous la neige, une photo du chien façon polaroid, puis la liste des prix chez chaque magasin en gros caractères avec un bouton vers la fiche du casque. Pensée pour être lue facilement par des grands-parents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;600&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: une page pour des grands-parents : gros, clair, sans rien d'autre que le casque et les prix.
-IDEA: une affiche de vitrine : le casque en grand, puis l'étiquette des prix.
-PICTURE: la vraie photo du casque, grande, fondue dans le noir avec une lueur verte.
-COLOUR and TYPE: haut noir avec vert Xbox, liste des prix sur fond blanc, texte très lisible ; Outfit + Inter, grandes tailles.
-LAYOUT: titre, photo, puis une ligne par magasin avec prix et gros bouton.
+VOICE: une carte de Noël pour des grands-parents : chaleureuse, très lisible, rien de superflu.
+IDEA: une vitrine de Noël sous la neige, avec la photo du chien glissée comme un polaroid sur le frigo.
+PICTURE: la vraie photo du casque en grand, halo vert, neige qui tombe ; polaroid du chien penché.
+COLOUR and TYPE: nuit noire et vert Xbox en haut, blanc chaud et rouge ruban en bas ; Outfit, Inter, Caveat pour l'écriture à la main.
+LAYOUT: titre, casque, polaroid à cheval sur la limite, puis une ligne par magasin avec prix et gros bouton.
 */
-:root{--g:#107c10;--gl:#3bd13b;--ink:#141714;--soft:#555e55;--line:#dde3dd}
+:root{--g:#107c10;--gl:#3bd13b;--red:#c8262b;--ink:#161816;--soft:#5a615a;--line:#e6e1d8;--warm:#fbf8f3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:19px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--warm);color:var(--ink);font:19px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-.hero{overflow:hidden;background:#050605;color:#fff;text-align:center;padding:clamp(32px,5vw,64px) 16px clamp(24px,4vw,48px)}
-.hero h1{font-size:clamp(48px,9vw,96px);font-weight:800}
-.hero p{font-size:clamp(19px,2.4vw,24px);color:#c9d4c9;margin:14px auto 0;max-width:30ch}
-.stage{position:relative;max-width:1000px;margin:clamp(8px,2vw,20px) auto 0;aspect-ratio:1084/609}
+
+/* Haut : le casque */
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#0f1a10,#050605 70%);color:#fff;text-align:center;padding:clamp(32px,5vw,60px) 16px clamp(120px,14vw,170px)}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.ribbon{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:17px;padding:8px 20px;border-radius:99px;box-shadow:0 6px 20px rgba(200,38,43,.35)}
+.hero h1{font-size:clamp(52px,9.5vw,104px);font-weight:800;margin-top:18px;position:relative;z-index:1}
+.hero p{font-size:clamp(19px,2.4vw,24px);color:#cdd8cd;margin:12px auto 0;max-width:30ch;position:relative;z-index:1}
+.stage{position:relative;max-width:1000px;margin:clamp(4px,1.5vw,16px) auto 0;aspect-ratio:1084/609}
 .halo{position:absolute;left:50%;top:50%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(59,209,59,.4),rgba(16,124,16,.18) 45%,transparent 70%);filter:blur(10px);animation:pulse 4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.6;transform:translate(-50%,-50%) scale(.93)}}
 .stage img{position:relative;display:block;width:100%;height:100%;object-fit:cover;
  -webkit-mask-image:radial-gradient(ellipse 52% 64% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 52% 64% at 50% 52%,#000 62%,transparent 100%);
  animation:float 5s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-10px)}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:70px;z-index:3;background:var(--warm);
+ -webkit-mask:radial-gradient(36px 30px at 50% 0,transparent 98%,#000) 0 0/72px 100% repeat-x;mask:radial-gradient(36px 30px at 50% 0,transparent 98%,#000) 0 0/72px 100% repeat-x}
 
-.prices{padding:clamp(36px,5vw,64px) 16px clamp(48px,6vw,80px)}
+/* Polaroid du chien */
+.dog{position:relative;z-index:4;margin:-130px auto 0;width:min(340px,78vw);text-align:center}
+.polaroid{background:#fff;padding:14px 14px 0;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.12);transform:rotate(-4deg);animation:wobble 6s ease-in-out infinite;position:relative}
+.polaroid::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:30px;margin-left:-55px;background:rgba(242,193,78,.75);transform:rotate(3deg);border-radius:3px}
+@keyframes wobble{50%{transform:rotate(-1.5deg)}}
+.polaroid img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:2px}
+.polaroid p{font:700 clamp(26px,4vw,32px)/1.1 Caveat,cursive;color:#2a2a2a;margin:0;padding:12px 4px 16px}
+
+/* Les prix */
+.prices{padding:clamp(40px,5vw,64px) 16px clamp(56px,7vw,88px)}
 .wrap{max-width:760px;margin:0 auto}
-.prices h2{font-size:clamp(34px,5vw,48px);text-align:center}
-.prices .sub{text-align:center;color:var(--soft);margin:10px 0 28px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:20px;border:2px solid var(--line);border-radius:18px;margin-bottom:14px}
-.row.best{border-color:var(--g);background:#eef8ec}
+.prices h2{font-size:clamp(36px,5vw,50px);text-align:center}
+.prices .sub{text-align:center;color:var(--soft);margin:10px auto 30px;max-width:36ch}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:20px 22px;background:#fff;border:2px solid var(--line);border-radius:20px;margin-bottom:14px;box-shadow:0 4px 14px rgba(60,40,10,.05);opacity:0;transform:translateY(18px);animation:rise .6s ease forwards;transition:transform .2s,box-shadow .2s}
+.row:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(60,40,10,.1)}
+@keyframes rise{to{opacity:1;transform:none}}
+.row.best{border-color:var(--g);background:linear-gradient(135deg,#f1faef,#fff 70%);position:relative;margin-top:26px}
+.row.best::before{content:"Le moins cher";position:absolute;top:-16px;left:20px;background:var(--red);color:#fff;font:600 15px Inter,sans-serif;padding:4px 14px;border-radius:99px}
 .shop{font:600 24px/1.2 Outfit,sans-serif}
 .shop small{display:block;font:400 16px Inter,sans-serif;color:var(--soft);margin-top:4px}
-.shop .tag{display:inline-block;font:600 15px Inter,sans-serif;background:var(--g);color:#fff;border-radius:99px;padding:3px 12px;margin-top:6px}
 .price{font:800 clamp(30px,5vw,40px)/1 Outfit,sans-serif;white-space:nowrap;text-align:right}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;border-radius:14px;background:var(--g);color:#fff;font-weight:600;font-size:19px;text-decoration:none;white-space:nowrap}
+.row.best .price{color:var(--g)}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;border-radius:14px;background:var(--g);color:#fff;font-weight:600;font-size:19px;text-decoration:none;white-space:nowrap;transition:background .2s}
 .go:hover{background:#0c630c}
 .go:focus-visible{outline:4px solid #f2c14e;outline-offset:3px}
-.note{text-align:center;color:var(--soft);font-size:17px;margin-top:24px}
-@media(max-width:600px){.stage{width:150%;margin-left:-25%}.row{grid-template-columns:minmax(0,1fr) auto}.go{grid-column:1/-1;width:100%}}
-@media(prefers-reduced-motion:reduce){.halo,.stage img{animation:none}}
+.note{text-align:center;color:var(--soft);font-size:17px;margin-top:26px}
+.thanks{text-align:center;font:700 clamp(30px,4.5vw,40px) Caveat,cursive;color:var(--red);margin-top:18px}
+
+@media(max-width:600px){.stage{width:150%;margin-left:-25%}.row{grid-template-columns:minmax(0,1fr) auto}.go{grid-column:1/-1;width:100%}.dog{margin-top:-110px}}
+@media(prefers-reduced-motion:reduce){.halo,.stage img,.polaroid{animation:none}.row{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
 <header class="hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <span class="ribbon">Ma liste de Noël</span>
   <h1>Casque Xbox</h1>
-  <p>Le casque sans fil officiel, en noir. Mon idée de cadeau pour Noël !</p>
+  <p>Le casque sans fil officiel, en noir.</p>
   <div class="stage">
     <div class="halo"></div>
     <img src="casque.jpg" alt="Le casque Xbox noir, avec son micro" width="1084" height="609">
   </div>
 </header>
 
+<div class="dog">
+  <figure class="polaroid" style="margin:0">
+    <img src="chien.jpg" alt="Le chien allongé sur le dos sur le canapé" width="800" height="1067">
+    <p>Même le chien est d'accord&nbsp;!</p>
+  </figure>
+</div>
+
 <main class="prices"><div class="wrap">
   <h2>Où l'acheter</h2>
-  <p class="sub">Du moins cher au plus cher. Le bouton ouvre la page du casque sur le site du magasin.</p>
+  <p class="sub">Du moins cher au plus cher. Le bouton vert ouvre la page du casque sur le site du magasin.</p>
   <div id="rows"></div>
   <p class="note">Les prix peuvent changer : regardez sur le site avant d'acheter.</p>
+  <p class="thanks">Merci et joyeux Noël&nbsp;!</p>
 </div></main>
 
 <script>
 {
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const shops=[
   {n:'Amazon',p:96.99,u:'https://www.amazon.fr/dp/B0DH689JGY'},
   {n:'Boulanger',p:100.99,u:'https://www.boulanger.com/ref/1215931'},
@@ -77,13 +108,22 @@ const shops=[
   {n:'Fnac',p:91.97,u:'https://www.fnac.com/Casque-sans-fil-Xbox-Edition-2024-Dolby-Atmos-inclus/a20889303/w-4',used:true}
 ];
 const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
-const neuf=shops.filter(s=>!s.used).sort((a,b)=>a.p-b.p);
-const list=[...neuf,...shops.filter(s=>s.used)];
+const list=[...shops.filter(s=>!s.used).sort((a,b)=>a.p-b.p),...shops.filter(s=>s.used)];
 document.getElementById('rows').innerHTML=list.map((s,i)=>{
   const best=!s.used&&i===0;
-  const extra=best?'<span class="tag">Le moins cher</span>':s.used?'<small>D’occasion (déjà utilisé), choisir « Occasion » sur la page</small>':'';
-  return `<div class="row${best?' best':''}"><div class="shop">${s.n}${extra?'<br>'+extra:''}</div><div class="price">${eur(s.p)}</div><a class="go" href="${s.u}" target="_blank" rel="noopener">Voir sur le site</a></div>`;
+  const extra=s.used?'<small>D’occasion (déjà utilisé) : choisir « Occasion » sur la page</small>':'';
+  return `<div class="row${best?' best':''}" style="animation-delay:${.15+i*.1}s"><div class="shop">${s.n}${extra}</div><div class="price">${eur(s.p)}</div><a class="go" href="${s.u}" target="_blank" rel="noopener">Voir sur le site</a></div>`;
 }).join('');
+
+/* Neige */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],W=0,H=0,run=!reduce;
+const size=()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+  fl=Array.from({length:Math.round(W/14)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.6,s:Math.random()*.6+.3,w:Math.random()*6.3}))};
+const paint=()=>{cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.8)';for(const f of fl){cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}};
+const tick=()=>{for(const f of fl){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>H){f.y=-4;f.x=Math.random()*W}}paint();if(run)requestAnimationFrame(tick)};
+const snowRo=new ResizeObserver(()=>{size();paint()});snowRo.observe(cv);size();
+if(run)tick();else paint();
+const snowIo=new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting&&!reduce;if(run&&!was)tick()});snowIo.observe(cv);
 }
 </script>
 </body>
